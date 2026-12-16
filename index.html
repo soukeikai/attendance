@@ -460,7 +460,14 @@ if (location.hostname === 'soukeikai.github.io')
   .pres-chip:hover { background: #ffefd0; }
   .pres-dot { color: #c0803a; margin-right: 3px; }
   .pres-names { display: block; font-weight: 400; font-size: 10.5px; opacity: .9; }
-  body.nav-collapsed .pres-chip .pres-names { display: none; }
+  .pres-note { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed #e5c97b;
+               font-weight: 400; font-size: 10.5px; line-height: 1.45; color: #7a4a00; }
+  body.nav-collapsed .pres-chip .pres-names, body.nav-collapsed .pres-chip .pres-note { display: none; }
+  #pres-pop { position: fixed; left: 12px; top: 12px; z-index: 3000; max-width: 300px; padding: 14px 16px;
+              background: #fff8e1; border: 1px solid #e5c97b; border-radius: 10px; color: #5a3a00;
+              box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: 13.5px; line-height: 1.6; }
+  #pres-pop b { color: #7a4a00; }
+  #pres-pop button { margin-top: 10px; }
   /* 共有ドライブへの自動保存の状態。色だけに頼らず、記号と文で示す。 */
   .auto-chip { margin: 6px 10px 2px; padding: 6px 9px; border-radius: 8px; cursor: pointer;
                font-size: 11.5px; font-weight: 700; line-height: 1.45; border: 1px solid transparent; }
@@ -925,7 +932,7 @@ if (location.hostname === 'soukeikai.github.io')
       <button class="nav-toggle" onclick="toggleNav()" title="メニューを畳む／開く（出勤簿では自動で畳みます）">≡</button>
     </div>
     <div id="auto-chip" class="auto-chip no-print" style="display:none" role="button" tabindex="0" onclick="autoChipClick()" onkeydown="if(event.key==='Enter')autoChipClick()"></div>
-    <div id="pres-chip" class="pres-chip no-print" style="display:none" onclick="if(!SERVER_MODE){showPage('settings');showSettingsTab('sync')}"></div>
+    <div id="pres-chip" class="pres-chip no-print" style="display:none" onclick="if(SERVER_MODE){srvPresPop()}else{showPage('settings');showSettingsTab('sync')}"></div>
     <div id="nav-season" class="nav-season"></div>
     <!-- 目的ごとの見出しの下に、その中の画面をぶら下げる -->
     <div class="nav-menu" id="nav-menu"></div>
@@ -9753,10 +9760,11 @@ function autoChipClick() {
 // ══════════════════════════════════════════════════════════
 // 受付係（Apps Script）とのやりとり ＝ ポータルで開いたとき
 // ・開いたら全部を読む。直したら、変わった粒だけを少しまとめて送る
-// ・45秒ごとに「変わった？」と聞き、ほかの人が直していたら読み直す（入力中は待つ）
+// ・30秒ごとに「変わった？」と聞き、ほかの人が直した粒だけを受け取って反映する（入力中は待つ）
+// ・開くときは、名簿の確かめ（gate.js）と同時にデータを読み始める（待ち時間を重ねない）
 // ・見るだけの人には、受付係が「出欠と予定」だけを返す（工賃・理由などは届かない）
 // ══════════════════════════════════════════════════════════
-const SRV_SAVE_MS = 1500, SRV_POLL_MS = 45000;
+const SRV_SAVE_MS = 1500, SRV_POLL_MS = 30000;
 const VIEW_PAGES = ['grid', 'weekly', 'help'];
 const srvMockOk = () => ['localhost', '127.0.0.1'].indexOf(location.hostname) >= 0 && typeof window.__srvMock === 'function';
 function srvReason(r) {
@@ -9802,8 +9810,15 @@ async function srvBoot() {
   document.body.classList.add('srv-mode');
   srvLoading('読み込んでいます…');
   try {
-    if (window.SoukeikaiGate) await window.SoukeikaiGate.ready;
-    const r = await srvCall('load');
+    // 前のログインが残っていれば、名簿の確かめを待たずにデータを読み始める（受付係も名簿で確かめる）
+    const gate = window.SoukeikaiGate;
+    let early = null;
+    try { if ((gate && gate.credential && gate.credential()) || srvMockOk()) early = srvCall('load').catch(() => null); } catch (e) {}
+    if (gate) await gate.ready;
+    let r = early ? await early : null;
+    const me = gate && gate.user ? gate.user() : null;
+    if (r && r.ok && me && r.user && me.name && r.user.name !== me.name) r = null;   // 確かめの間に別の人に替わった
+    if (!r || !r.ok) r = await srvCall('load');
     if (!r || !r.ok) throw new Error(srvReason(r && r.reason));
     srvApplyLoad(r);
   } catch (e) {
@@ -9852,10 +9867,11 @@ async function srvSaveNow() {
   const batch = new Map(srv.queue); srv.queue.clear();
   srv.busy = true; _auto.state = 'saving'; renderAutoChip();
   try {
-    const r = await srvCall('save', { changes: [...batch.values()] });
+    const known = srv.rev;
+    const r = await srvCall('save', { changes: [...batch.values()], since: known });
     if (!r || !r.ok) throw new Error(srvReason(r && r.reason));
-    if (r.prevRev !== srv.rev) srv.needReload = true;     // 間にほかの人が直していた
-    srv.rev = r.rev;
+    if (r.prevRev !== known) srv.delta = r;               // 間にほかの人が直していた：その粒も届いている
+    else srv.rev = r.rev;
     _auto.state = 'ok'; _auto.at = new Date().toISOString(); _auto.err = '';
   } catch (e) {
     batch.forEach((v, k) => { if (!srv.queue.has(k)) srv.queue.set(k, v); });   // 送れなかった分は戻す（消さない）
@@ -9865,15 +9881,18 @@ async function srvSaveNow() {
   srv.busy = false; renderAutoChip();
   if (_auto.state !== 'ng' && (srv.again || srv.queue.size)) { srv.again = false; if (srv.queue.size) { srvSaveNow(); return; } }
   srv.again = false;
+  if (srv.delta) srvApplyDelta();
   if (srv.needReload) srvReloadIfIdle();
 }
 async function srvPoll() {
   if (!srv.loaded || document.visibilityState === 'hidden') return;
   try {
-    const r = await srvCall('rev');
+    const r = await srvCall('sync', { since: srv.rev });
     if (!r || !r.ok) return;
     srvOthers(r.others);
-    if (r.rev !== srv.rev) { srv.needReload = true; srvReloadIfIdle(); }
+    if (r.rev === srv.rev) return;
+    if (r.full) { srv.needReload = true; srvReloadIfIdle(); return; }
+    srv.delta = r; srvApplyDelta();
   } catch (e) { /* 電波が悪いだけのときは、次の回にまた聞く */ }
 }
 // 入力の画面（ダイアログ）を開いている間は読み直さない
@@ -9891,6 +9910,49 @@ async function srvReloadIfIdle() {
     window.scrollTo(0, y);
     toast('ほかの人の変更を読み込みました', 'ok');
   } catch (e) {}
+}
+// ほかの人が直した粒だけを、いまの画面のデータに反映する（全部は読み直さない）
+// 入力の画面を開いている間・送る前の入力があるときは、少し待ってからにする
+function srvApplyDelta() {
+  const r = srv.delta;
+  if (!r) return;
+  if (r.full) { srv.delta = null; srv.needReload = true; srvReloadIfIdle(); return; }
+  if (srv.busy || srv.timer || srvEditing()) { setTimeout(srvApplyDelta, 3000); return; }
+  srv.delta = null;
+  const ch = (r.changes || []).filter(c => MERGE_SHAPE[c.st] && !srv.queue.has(c.st + '|' + c.p));   // 送る前の自分の入力を優先
+  const byStore = {};
+  ch.forEach(c => (byStore[c.st] = byStore[c.st] || []).push(c));
+  Object.keys(byStore).forEach(st => {
+    const flat = mgFlat(st, readJSON(st, mgEmpty(st)));
+    byStore[st].forEach(c => { if (c.d) delete flat[c.p]; else flat[c.p] = c.v; });
+    _mem.set(st, JSON.stringify(mgUnflat(st, flat, null)));
+  });
+  if (r.stamps) {
+    const stamps = readJSON(STAMPS_KEY, '{}');
+    Object.assign(stamps, r.stamps);
+    _mem.set(STAMPS_KEY, JSON.stringify(stamps));
+  }
+  clearDataCache();
+  mgSnapshotAll();
+  srv.rev = Math.max(srv.rev, r.rev);
+  if (!ch.length) return;
+  const y = window.scrollY;
+  showPage(curPage);
+  window.scrollTo(0, y);
+  toast(`ほかの人の変更を反映しました（${ch.length}件）`, 'ok');
+}
+// 左の「ほかに◯人」を押したとき（メニューが畳まれていて名前と注意が見えないときのため）
+function srvPresPop() {
+  let el = document.getElementById('pres-pop');
+  if (el) { el.remove(); return; }
+  if (!_presOthers.length) return;
+  el = document.createElement('div');
+  el.id = 'pres-pop'; el.className = 'no-print';
+  el.innerHTML = `<b>いま開いている人（${_presOthers.length}人）</b><br>`
+    + _presOthers.map(o => `・${esc(o.dev)}（${presLabel(o.ago)}）`).join('<br>')
+    + `<div style="margin-top:8px">⚠ 同じ人の同じ日を同時に直すと、<b>あとから保存したほうが残ります</b>。声をかけ合うか、担当を分けてください。</div>`
+    + `<button class="btn" onclick="document.getElementById('pres-pop').remove()">閉じる</button>`;
+  document.body.appendChild(el);
 }
 function srvOthers(list) {
   _presOthers = (list || []).map(o => ({ dev: o.name, ago: o.ago })).sort((a, b) => a.ago - b.ago);
@@ -9959,7 +10021,8 @@ function renderPresence() {
   el.style.display = '';
   if (SERVER_MODE) {
     el.innerHTML = `<span class="pres-dot">●</span> ほかに<b>${_presOthers.length}人</b>が開いています`
-      + `<span class="pres-names">${names}</span>`;
+      + `<span class="pres-names">${names}</span>`
+      + `<span class="pres-note">⚠ 同じ人の同じ日を同時に直すと、<b>あとから保存したほうが残ります</b>。声をかけ合うか、担当を分けてください</span>`;
     el.title = `いま開いている人：${names}\n同じ人の同じ日を同時に直すと、あとで保存したほうが残ります。`;
     return;
   }
