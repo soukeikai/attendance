@@ -5,7 +5,8 @@
 // 法人のポータル（soukeikai.github.io）に置いたときだけ、名簿確認の部品を読み込む。
 // 自分のパソコンでファイルを開いたときは、これまでどおり（このパソコンの中にデータ）。
 if (location.hostname === 'soukeikai.github.io')
-  document.write('<script src="https://soukeikai.github.io/portal/gate.js" data-app="出欠席管理"><\/script>');
+  document.write('<script src="https://soukeikai.github.io/portal/gate.js" data-app="' + (/[?&]app=sougei\b/.test(location.search) ? '送迎・動き' : '出欠席管理') + '"><\/script>');
+if (/[?&]app=sougei\b/.test(location.search)) document.documentElement.classList.add('app-dp');
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -907,6 +908,8 @@ if (location.hostname === 'soukeikai.github.io')
   table.dpd td.c { text-align: center; }
   .dp-cal { display: inline-block; font-size: 11px; line-height: 1.35; color: #34508a; }
   .dp-calbox { font-size: 13px; line-height: 1.7; background: #f3f6fc; border: 1px solid #cdd8ee; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+  a.nav-app { text-decoration: none; box-sizing: border-box; margin-top: 10px; }
+  html.app-dp #page-today, html.app-dp #help-text-btn { display: none; }   /* 「送迎・動き」の入口では出さない */
   /* 入力の画面 */
   .dp-f { margin-bottom: 16px; }
   .dp-f > .l { font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
@@ -2787,7 +2790,7 @@ function initApp() {
   checkNewMonth();
   paintSeason();
   const v = getView();
-  curGroup = NAV_GROUPS.some(g => g.id === v.group) ? v.group : 'daily';
+  curGroup = NAV_GROUPS.some(g => g.id === v.group) ? v.group : NAV_GROUPS[0].id;
   renderGrid();
   showPage((NAV_GROUPS.find(g => g.id === curGroup) || NAV_GROUPS[0]).pages[0].id);
 }
@@ -2815,11 +2818,24 @@ function setViewProp(key, val) { const v = getView(); v[key] = val; saveView(v);
 
 // ── ナビ（目的ごとのグループ）───────────────────────────
 // 「見たい人が見たいものを」＝ まず目的を選び、その中のタブだけ出す。
-const NAV_GROUPS = [
+// 入口は2つ。「?app=sougei」で開くと「送迎・動き」だけのアプリになる（プログラムもデータも同じもの。2026-12-21）
+const APP_DP = /[?&]app=sougei\b/.test(location.search);
+const appHref = toDp => {
+  const q = new URLSearchParams(location.search);
+  q.delete('v'); if (toDp) q.set('app', 'sougei'); else q.delete('app');
+  const s = q.toString();
+  return location.pathname + (s ? '?' + s : '');
+};
+const appLink = (toDp, cls, name) => `<a class="${cls}" href="${esc(appHref(toDp))}"${SERVER_MODE ? ` target="${toDp ? 'fa_sougei' : 'fa_shukketsu'}"` : ''}>${name}</a>`;
+const NAV_DP = [
+  { id:'dispatch', name:'送迎・動き', hint:'送迎表・職員の動き・ピザと厨房の配置', pages:[
+    { id:'dispatch', name:'送迎・動き', tip:'送迎表・職員の動き・ピザと厨房の配置' },
+  ]},
+];
+const NAV_ATT = [
   { id:'daily', name:'毎日つかう', hint:'その日の記録と確認（現場）', pages:[
     { id:'today',  name:'きょうの記録', tip:'その日の出欠・声での入力・申し送り' },
     { id:'grid',   name:'出勤簿',       tip:'月のぜんぶを見る・マスをクリックして直す' },
-    { id:'dispatch', name:'送迎・動き', tip:'送迎表・職員の動き・ピザと厨房の配置' },
     { id:'kenbun', name:'見聞録',       tip:'予定と違った人を抜き出して確認・修正します' },
   ]},
   { id:'month', name:'月末につかう', hint:'工賃の集計と印刷（経理・事務）', pages:[
@@ -2833,12 +2849,22 @@ const NAV_GROUPS = [
     { id:'log',      name:'履歴',     tip:'設定を変えた記録' },
   ]},
 ];
-let curGroup = 'daily', curPage = 'today';
+const NAV_GROUPS = APP_DP ? NAV_DP : NAV_ATT;
+let curGroup = APP_DP ? 'dispatch' : 'daily', curPage = APP_DP ? 'dispatch' : 'today';
+if (APP_DP) {
+  document.title = '送迎・動き';
+  document.querySelector('.nav-brand').childNodes.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = ' 送迎・動き'; });
+}
 const pageGroup = page => (NAV_GROUPS.find(g => g.pages.some(p => p.id === page)) || {}).id || '';
 
 function renderNav() {
   const el = document.getElementById('nav-menu');
   if (!el) return;
+  if (APP_DP) {
+    el.innerHTML = `<button class="nav-btn${curPage === 'dispatch' ? ' active' : ''}" onclick="showPage('dispatch')" title="${esc(NAV_DP[0].hint)}">送迎・動き</button>`
+      + appLink(false, 'nav-help nav-app', '出欠席管理 ↗');
+    return;
+  }
   const groups = srvViewOnly()
     ? NAV_GROUPS.map(g => Object.assign({}, g, { pages: g.pages.filter(p => VIEW_PAGES.indexOf(p.id) >= 0) })).filter(g => g.pages.length)
     : NAV_GROUPS;
@@ -2849,7 +2875,7 @@ function renderNav() {
         `<button class="nav-btn${p.id === curPage ? ' active' : ''}" onclick="showPage('${p.id}')" title="${esc(p.tip)}">${esc(p.name)}</button>`
       ).join('')
     + `</div>`
-  ).join('');
+  ).join('') + (srvViewOnly() ? '' : appLink(true, 'nav-help nav-app', '送迎・動き ↗'));
 }
 
 // ── 日付の欄は、どこを押してもカレンダーが開く ──────────────
@@ -2973,9 +2999,10 @@ function showGroup(id) {
 
 // ── ページ切替 ──────────────────────────────────────────
 function showPage(page, btn) {
-  if (srvViewOnly() && VIEW_PAGES.indexOf(page) < 0) page = 'grid';   // 見るだけの人は、出勤簿と週間予定だけ
+  if (APP_DP) { if (page !== 'help') page = 'dispatch'; }                    // 「送迎・動き」の入口では、送迎と使い方だけ
+  else if (srvViewOnly() && VIEW_PAGES.indexOf(page) < 0) page = 'grid';   // 見るだけの人は、出勤簿と週間予定だけ
   const gid = pageGroup(page);
-  if (gid && gid !== curGroup) { curGroup = gid; setViewProp('group', gid); }  // 開いた画面のグループを覚える
+  if (gid && gid !== curGroup) { curGroup = gid; if (!APP_DP) setViewProp('group', gid); }  // 開いた画面のグループを覚える
   if (page !== curPage) navManual = null;   // ページを変えたら、畳む/開くは自動にもどす
   curPage = page;
   renderNav();
@@ -8601,6 +8628,10 @@ const dpHasBase = () => Object.keys(getDispatch()).some(k => k.slice(0, 2) === '
 function renderDispatch() {
   const box = document.getElementById('dispatch-content');
   if (!box) return;
+  if (srvViewOnly()) {                          // 受付係からも、送迎・職員のデータは届いていない
+    box.innerHTML = `<div class="notice">「送迎・動き」を見られるのは、サヴァの職員と管理者だけです。<br>出欠と予定は、出欠席管理で見られます。<div style="margin-top:10px">${appLink(false, 'btn btn-ghost', '出欠席管理を開く')}</div></div>`;
+    return;
+  }
   if (!dp.date) dp.date = todayStr();
   if (!dp.view) dp.view = getView().dpView || (window.innerWidth < 760 ? 'day' : 'week');
   if (dp.base) dp.view = 'week';
@@ -8789,6 +8820,19 @@ function dpMove(n) {
 }
 function dpSetView(v) { dp.view = v; setViewProp('dpView', v); renderDispatch(); }
 function dpSetBase(on) { dp.base = on; dp.view = on ? 'week' : (getView().dpView || 'week'); renderDispatch(); window.scrollTo(0, 0); }
+function dpHelp() {
+  const li = [
+    '<b>送迎・動き</b>の画面に、送迎表・職員の動き・ピザと厨房の配置が1つにまとまっています。<b>週の表</b>と<b>1日の表</b>を切り替えられ、どちらも印刷できます（週＝A3横、1日＝A4縦）',
+    '送迎は、曜日ごとの<b>「ふだんの形」</b>を1回決めれば、あとは出勤予定から自動で出し入れします。<b>休みの人は外れ</b>、この日だけ午前の人は夕の便から外れて「昼の送りが決まっていません」と出ます',
+    '<b>運転する人</b>は、職員の行のマス（朝迎・昼送・夕送）を押して車を選ぶと決まります',
+    '車のマスを押すと、乗る人を足す・外す・ほかの車から移す・①②に分けることができます。<b>この日だけ</b>変わり、ふだんの形はそのままです',
+    '<b>ピザ・厨房</b>の人は、出勤予定の作業から出ています。名前を押すと、その日の作業を変えられます（工賃の時給もその作業のものになります）',
+    '<b>だれが来るか・午前だけか・何の作業か</b>は、出欠席管理の出勤予定から来ています。この画面でも1人ずつ直せます。まとめて直すときは、左のメニューの「出欠席管理 ↗」から',
+    '<b>📅</b> は、その職員のGoogleカレンダーの予定です（共有した人だけ・見るだけ）。手で文字を入れると、そちらが優先されます。「非公開」の予定は「予定あり」とだけ出ます',
+    'いまの「日常業務分担」のシートは、<b>シートから取り込む</b>で貼り付けられます',
+  ].map(t => `<li>${t.replace('<b>送迎・動き</b>の画面に、', '')}</li>`).join('');
+  document.getElementById('help-content').innerHTML = `<ul style="margin:0 0 0 18px;line-height:1.95;font-size:14px">${li}</ul>`;
+}
 // ── 送迎・1日の動き：職員のカレンダー（受付係が読む。試作 2026-12-21） ─────
 // ・受け取るのは題名と時刻だけ。画面に出すだけで、どこにも保存しない。カレンダーには何も書かない。
 // ・手で入れた文字があるマスは、そちらを優先（📅 の印だけ出す）。運転する車は、いつもアプリで決める。
@@ -9748,6 +9792,7 @@ function helpFlow() {
 }
 
 function renderHelp() {
+  if (APP_DP) { dpHelp(); return; }
   const s = getSettings();
   // 項目ごとのタブに振り分ける（縦にずらりと並べない）
   // 通し番号（2-1-3 など）は1枚の長い説明のためのものだったので、タブでは外す。
@@ -9834,13 +9879,8 @@ function renderHelp() {
     ])) +
 
     h('daily', '2-1-5. 送迎・1日の動き', ul([
-      '<b>送迎・動き</b>の画面に、送迎表・職員の動き・ピザと厨房の配置が1つにまとまっています。<b>週の表</b>と<b>1日の表</b>を切り替えられ、どちらも印刷できます（週＝A3横、1日＝A4縦）',
-      '送迎は、曜日ごとの<b>「ふだんの形」</b>を1回決めれば、あとは出勤予定から自動で出し入れします。<b>休みの人は外れ</b>、この日だけ午前の人は夕の便から外れて「昼の送りが決まっていません」と出ます',
-      '<b>運転する人</b>は、職員の行のマス（朝迎・昼送・夕送）を押して車を選ぶと決まります',
-      '車のマスを押すと、乗る人を足す・外す・ほかの車から移す・①②に分けることができます。<b>この日だけ</b>変わり、ふだんの形はそのままです',
-      '<b>ピザ・厨房</b>の人は、出勤予定の作業から出ています。名前を押すと、その日の作業を変えられます（工賃の時給もその作業のものになります）',
-      '<b>📅</b> は、その職員のGoogleカレンダーの予定です（共有した人だけ・見るだけ）。手で文字を入れると、そちらが優先されます。「非公開」の予定は「予定あり」とだけ出ます',
-      'いまの「日常業務分担」のシートは、<b>シートから取り込む</b>で貼り付けられます',
+      '送迎表・運転する人・職員の動き・ピザと厨房の配置は、<b>「送迎・動き」という別のアプリ</b>になりました。ポータルか、左のメニューの「送迎・動き ↗」から開けます',
+      'データは1つです。ここで出勤予定（休み・午前だけ・作業）を直すと、送迎表にもそのまま反映されます',
     ])) +
 
     h('setup', '2-1-4. 他事業所から出向で来ている方', ul([
@@ -12290,7 +12330,7 @@ function tNav() {
   tg('画面の並び');
   const pages = [...document.querySelectorAll('.page')].map(p => p.id.replace(/^page-/, ''));
   const inGroup = [];
-  NAV_GROUPS.forEach(g => g.pages.forEach(p => inGroup.push(p.id)));
+  NAV_ATT.concat(NAV_DP).forEach(g => g.pages.forEach(p => inGroup.push(p.id)));
   // 「使い方」はどのグループにも入れず、右上のボタンから開く
   const orphan = pages.filter(id => id !== 'help' && inGroup.indexOf(id) < 0);
   tOk('どのグループからも開けない画面がない', orphan.length === 0, orphan.join(',') || 'なし', 'なし');
@@ -12495,6 +12535,9 @@ function tDispatch() {
       tOk('題名の記号はそのまま文字にする', dpStaffCell(W, X, 'w1').indexOf('<b>x') < 0);
       dpCal = keepCal;
     }
+    tOk('出欠席管理のメニューに送迎は無い', NAV_ATT.every(g => g.pages.every(p => p.id !== 'dispatch')));
+    tDeep('送迎の入口のメニューは送迎だけ', NAV_DP.map(g => g.pages.map(p => p.id).join()), ['dispatch']);
+    tOk('2つの入口を行き来できる', /[?&]app=sougei/.test(appHref(true)) && !/app=sougei/.test(appHref(false)));
     tOk('見るだけの人の画面には入れない', VIEW_PAGES.indexOf('dispatch') < 0);
   } finally { dp = keep; dpClose(); }
 }
