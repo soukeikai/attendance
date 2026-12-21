@@ -8796,7 +8796,7 @@ let dpCal = {};              // { 週の月曜: { at, staff:{ 名前:[{t,s,e,all
 let dpCalNew = false;        // 入力の画面を開いている間に届いた
 const DP_CAL_MS = 5 * 60 * 1000;
 // マスごとの時間帯（分）。始まりが入るマスに題名、続いているマスには「→」
-const DP_CAL_WIN = { am:[0, 570], w1:[570, 750], noon:[750, 810], w2:[810, 900], eve:[900, 1440] };
+const DP_CAL_WIN = { am:[0, 540], w1:[540, 750], noon:[750, 810], w2:[810, 900], eve:[900, 1440] };
 const DP_CAL_DAY = [480, 1080];                          // 8:00〜18:00 にかからない予定は出さない（仕事の時間の外）
 function dpCalLoad(date, force) {
   if (!SERVER_MODE || !srv.loaded || !srv.canEdit) return;
@@ -12488,6 +12488,8 @@ function tDispatch() {
       tDeep('終日は期間の中の日だけ', [at(W, 'w1'), at('2026-04-02', 'w1'), at('2026-04-03', 'w1')].map(x => x.indexOf('終日 研修') >= 0), [false, true, true]);
       tOk('手で入れた文字を優先する', /厨房/.test(dpStaffCell(W, X, 'w1', { t:'厨房' })) && !/>[^<]*面談/.test(dpStaffCell(W, X, 'w1', { t:'厨房' })));
       tOk('運転の印だけのマスには、予定も出る', /外出/.test(dpStaffCell(W, X, 'w2', { v:'ek' })));
+      dpCal[MON].staff['職員3'] = [ { t:'朝の打合せ', s:W + 'T08:30', e:W + 'T09:00' }, { t:'九時の面談', s:W + 'T09:00', e:W + 'T10:00' } ];
+      tDeep('9時からの予定は作業のマス', ['am','w1'].map(k => dpCalCell(W, '職員3', k).map(v => v.txt).join()), ['8:30 朝の打合せ', '9:00 九時の面談']);
       tEq('ほかの人のマスには出ない', dpCalCell(W, '職員2', 'w1').length, 0);
       dpCal = { [MON]: { at: Date.now(), ng: [], staff: { '職員1': [ { t:'<b>x</b>', s:W + 'T10:00', e:W + 'T11:00' } ] } } };
       tOk('題名の記号はそのまま文字にする', dpStaffCell(W, X, 'w1').indexOf('<b>x') < 0);
