@@ -957,6 +957,124 @@ if (/[?&]app=sougei\b/.test(location.search)) document.documentElement.classList
     body.printing-dispatch #page-dispatch { page: gridpage; }      /* 週＝A3横1枚 */
     body.printing-dispatch.dp-dayprint #page-dispatch { page: timespage; }   /* 1日＝A4縦1枚 */
   }
+  /* 1日の画面 */
+  .dv-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .dv-bar .sp { flex: 1; }
+  .dv-wk { position: relative; font-size: 14px; font-weight: 700; padding: 6px 8px; cursor: pointer; color: var(--text); text-transform: none; margin: 0; letter-spacing: 0; }
+  .dv-wk input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; }
+  .dv-wk input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+  .dv-wk:focus-within { outline: 2px solid #7b8bb5; border-radius: 6px; }
+  .dv-menu { position: relative; }
+  .dv-menu summary { list-style: none; cursor: pointer; font-size: 13px; padding: 8px 12px; border-radius: 7px; color: var(--text); }
+  .dv-menu summary::-webkit-details-marker { display: none; }
+  .dv-menu summary:hover { background: #f1f1f3; }
+  .dv-menu > div { position: absolute; right: 0; top: 40px; z-index: 30; width: 270px; background: #fff; border: 1px solid #cfd0d6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20,22,30,.14); padding: 6px; }
+  .dv-menu > div button { display: block; width: 100%; text-align: left; border: none; background: none; font: inherit; padding: 9px 11px; border-radius: 7px; cursor: pointer; color: var(--text); }
+  .dv-menu > div button.ph { display: none; }
+  .dv-menu > div button:hover { background: #f4f4f6; }
+  .dv-menu b { display: block; font-size: 14px; } .dv-menu small { font-size: 12px; color: var(--muted); }
+  .dv-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid #d5d6dc; margin-bottom: 20px; }
+  .dv-strip button { border: none; background: none; font: inherit; color: var(--text); padding: 9px 2px 10px; min-height: 56px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; min-width: 0; }
+  .dv-strip button:hover { background: #f6f6f8; }
+  .dv-strip b { display: block; font-size: 16px; white-space: nowrap; }
+  .dv-strip small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .dv-strip .todo small { color: #9a4a10; font-weight: 700; }
+  .dv-strip .on { border-bottom-color: #1c1d21; background: #f4f4f6; }
+  .dv-strip .wk { border-left: 1px solid #e3e4e9; }
+  .dv-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }
+  .dv-date { font-size: 24px; font-weight: 800; letter-spacing: .01em; }
+  .dv-memo { border: none; background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; padding: 6px 0; text-align: left; }
+  .dv-memo.has { color: #6b4a0f; font-weight: 700; font-size: 15px; }
+  .dv-todo { background: #fff6e6; border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; }
+  .dv-todo > b { font-size: 14.5px; color: #7c3d0c; }
+  .dv-todo > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .dv-todo button { border: 1px solid #dba05a; background: #fff; border-radius: 8px; font: inherit; font-size: 14.5px; font-weight: 700; color: #5f2f08; padding: 9px 12px; min-height: 44px; cursor: pointer; text-align: left; }
+  .dv-todo button span { margin-left: 8px; color: #b5762e; }
+  .dv-todo button:hover { background: #fffaf2; border-color: #a86a1f; }
+  .dv-done { font-size: 14.5px; font-weight: 700; color: #2f6b45; margin-bottom: 18px; }
+  .dv-undo { display: flex; align-items: center; gap: 12px; background: #1c1d21; color: #fff; border-radius: 10px; padding: 8px 10px 8px 14px; margin-bottom: 14px; font-size: 14px; }
+  .dv-undo span { flex: 1; }
+  .dv-undo button { border: 1px solid #83858e; background: none; color: #fff; font: inherit; font-weight: 700; border-radius: 7px; padding: 7px 12px; min-height: 40px; cursor: pointer; white-space: nowrap; }
+  .dv-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 30px; }
+  .dv-slot { min-width: 0; }
+  .dv-sloth { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid #1c1d21; padding-bottom: 7px; }
+  .dv-sloth b { font-size: 21px; font-weight: 800; }
+  .dv-sloth span { font-size: 14px; color: var(--muted); }
+  .dv-sloth em { font-style: normal; font-size: 12px; font-weight: 700; background: #1c1d21; color: #fff; border-radius: 20px; padding: 3px 10px; margin-left: auto; align-self: center; }
+  .dv-car { padding: 14px 0 12px; border-bottom: 1px solid #e3e4e9; }
+  .dv-car.idle { display: flex; align-items: center; gap: 12px; padding: 6px 0; color: var(--muted); font-size: 14px; }
+  .dv-car.idle .dv-add { margin-left: auto; }
+  .dv-off { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .dv-sloth .dv-add { margin-left: auto; min-height: 36px; padding: 4px 0; }
+  .dv-jump { display: none; }
+  html.app-dp .nav-season { display: none; }
+  .dv-carh { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 8px; }
+  .dv-carh span { color: var(--muted); font-size: 14px; }
+  .dv-drv { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: #f1f2f5; border-radius: 8px; font: inherit; font-size: 16px; font-weight: 700; color: var(--text); padding: 8px 12px; min-height: 44px; cursor: pointer; text-align: left; }
+  .dv-drv small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .dv-drv:hover { background: #e6e8ee; }
+  .dv-drv.none { background: #fff6e6; border: 1.5px dashed #c98a3c; color: #7c3d0c; font-size: 15px; justify-content: center; }
+  .dv-ps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center; }
+  .dv-no { font-size: 12.5px; font-weight: 700; color: var(--muted); width: 100%; }
+  .dv-p { border: 1px solid #d5d6dc; background: #fff; border-radius: 8px; font: inherit; font-size: 15.5px; color: var(--text); padding: 7px 11px; min-height: 42px; cursor: pointer; }
+  .dv-p small { font-size: 11.5px; color: var(--muted); margin-left: 6px; }
+  .dv-p:hover, .dv-add:hover { border-color: #5f6f9c; background: #f7f8fc; }
+  .dv-p.odd { border: 1.5px dashed #c98a3c; background: #fff6e6; } .dv-p.odd small { color: #7c3d0c; font-weight: 700; }
+  .dv-add { border: none; background: none; font: inherit; font-size: 14px; color: #3f5287; cursor: pointer; padding: 7px 8px; min-height: 42px; border-radius: 8px; }
+  .dv-note { font-size: 13.5px; color: #55575f; margin-top: 8px; line-height: 1.6; }
+  .dv-own button { border: none; background: none; font: inherit; font-size: 13.5px; color: #3f5287; cursor: pointer; padding: 8px 0; min-height: 40px; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+  .dv-wait { background: #fff6e6; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+  .dv-wait > small { font-size: 13px; font-weight: 700; color: #7c3d0c; }
+  .dv-own { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .dv-h { font-size: 18px; font-weight: 800; margin: 36px 0 10px; scroll-margin-top: 70px; }
+  table.dv-staff { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; letter-spacing: 0; }
+  table.dv-staff th, table.dv-staff td { border: none; border-bottom: 1px solid #e3e4e9; background: none; text-align: left; vertical-align: middle; padding: 9px 8px; font-size: 14px; color: var(--text); word-break: break-word; }
+  table.dv-staff thead th { font-size: 12.5px; font-weight: 400; color: var(--muted); padding: 4px 8px; }
+  table.dv-staff th:first-child { width: 14%; font-weight: 700; font-size: 15px; }
+  table.dv-staff tbody tr { cursor: pointer; } table.dv-staff tbody td:hover { background: #f1f3f9; }
+  table.dv-staff .empty { display: none; }
+  .dv-mk { display: block; font-weight: 700; font-size: 13.5px; }
+  table.dv-staff .dp-tx { font-size: 14px; } table.dv-staff .dp-cal { font-size: 13px; }
+  .dv-places { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 30px; }
+  .dv-places > div > b { font-size: 15px; } .dv-places .dv-note { margin: 0 0 0 10px; }
+  .dv-choice { display: grid; gap: 8px; }
+  .dv-choice button { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #d5d6dc; background: #fff; border-radius: 9px; font: inherit; color: var(--text); padding: 12px 14px; min-height: 54px; cursor: pointer; text-align: left; }
+  .dv-choice b { font-size: 16px; } .dv-choice small { font-size: 13px; color: var(--muted); text-align: right; }
+  .dv-choice button:hover { border-color: #5f6f9c; background: #f7f8fc; }
+  .dv-choice .cur { border: 2px solid #1c1d21; padding: 11px 13px; } .dv-choice .cur small { color: var(--text); font-weight: 700; }
+  html.app-dp #page-dispatch h2 { display: none; }
+  @media (max-width: 1000px) {
+    .dv-slots { grid-template-columns: 1fr; gap: 26px; }
+    .dv-jump { display: flex; gap: 18px; margin: -8px 0 14px; }
+    .dv-jump button { border: none; background: none; font: inherit; font-size: 13.5px; color: #3f5287; padding: 8px 0; min-height: 40px; cursor: pointer; }
+  }
+  @media (max-width: 900px) {
+    html.app-dp body.nav-collapsed .nav-menu, html.app-dp body.nav-collapsed .nav-help, html.app-dp body.nav-collapsed .srv-user-nm, html.app-dp body.nav-collapsed .srv-user { display: none; }
+    html.app-dp .nav-inner { position: relative; }
+    html.app-dp body.nav-collapsed .auto-chip.ac-ok { position: absolute; right: 48px; top: 11px; margin: 0; padding: 4px 9px; font-size: 11.5px; }
+  }
+  @media (max-width: 640px) {
+    .dv-date { font-size: 22px; }
+    .dv-bar { gap: 4px; } .dv-wk { padding: 6px 4px; font-size: 13.5px; } .dv-menu summary { padding: 10px 4px; }
+    .dv-bar .btn { min-height: 40px; } .dv-bar .btn.tx { padding: 0 8px; } .dv-bar .btn.ar { font-size: 17px; min-width: 40px; padding: 0 8px; }
+    .dv-bar .btn.pr { display: none; } .dv-menu > div button.ph { display: block; }
+    .dv-strip { margin: 0 -8px 16px; }
+    .dv-strip b { font-size: 15px; } .dv-strip small { font-size: 11px; }
+    .dv-strip .wk small { display: none; } .dv-strip .wk b { line-height: 36px; }
+    .dv-places { grid-template-columns: 1fr; }
+    .dv-todo button { width: 100%; display: flex; justify-content: space-between; }
+    table.dv-staff, table.dv-staff tbody { display: block; } table.dv-staff thead { display: none; }
+    table.dv-staff tbody tr { display: block; border-bottom: 1px solid #e3e4e9; padding: 9px 0; }
+    table.dv-staff tbody th { display: block; width: auto !important; border: none; padding: 0 0 2px; }
+    table.dv-staff tbody td { display: flex; gap: 12px; border: none; padding: 4px 0; min-height: 30px; }
+    table.dv-staff tbody td::before { content: attr(data-l); width: 40px; flex: none; font-size: 12.5px; color: var(--muted); line-height: 21px; }
+    table.dv-staff tbody td.none, table.dv-staff tbody td.cont { display: none; }
+    table.dv-staff tbody td.empty { display: block; color: var(--muted); font-size: 13px; } table.dv-staff tbody td.empty::before { content: none; }
+  }
+  @media (max-width: 370px) {
+    .dv-strip b { font-size: 13px; letter-spacing: 0; } .dv-strip small { font-size: 10.5px; letter-spacing: 0; }
+    html.app-dp body.nav-collapsed .auto-chip.ac-ok { max-width: 112px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  }
 
   /* ひと区切りついたときの、ねぎらいのことば */
   .cheer {
@@ -2986,7 +3104,7 @@ function toggleNav() {
 }
 function applyNavForPage(page) {
   if (navManual !== null) { setNavCollapsed(navManual); return; }
-  setNavCollapsed(page === 'grid' || (page === 'dispatch' && dp.view !== 'day'));
+  setNavCollapsed(page === 'grid' || (page === 'dispatch' && (dp.view !== 'day' || window.innerWidth <= 900)));
 }
 
 function showGroup(id) {
@@ -8632,26 +8750,29 @@ function renderDispatch() {
     box.innerHTML = `<div class="notice">「送迎・動き」を見られるのは、サヴァの職員と管理者だけです。<br>出欠と予定は、出欠席管理で見られます。<div style="margin-top:10px">${appLink(false, 'btn btn-ghost', '出欠席管理を開く')}</div></div>`;
     return;
   }
-  if (!dp.date) dp.date = todayStr();
-  if (!dp.view) dp.view = getView().dpView || (window.innerWidth < 760 ? 'day' : 'week');
+  if (!dp.date) { let d = todayStr(); for (let i = 0; i < 14 && !isOpenDay(d); i++) d = dpAdd(d, 1); dp.date = d; }     // 開いたら、きょう（休所日なら次に開く日）
+  if (!dp.view) dp.view = 'day';
   if (dp.base) dp.view = 'week';
   const mon = dpMonday(dp.date), days = dpDays(mon), wk = dp.view === 'week';
   if (!dp.base) dpCalLoad(dp.date);
-  const bar = `<div class="dp-bar no-print">
-    <button class="btn btn-ghost" onclick="dpMove(-1)" title="${wk ? '前の週' : '前の日'}">‹ 前</button>
-    <span class="dp-ttl">${wk ? `${dpMD(days[0])}（月）の週` : dpDateLabel(dp.date)}</span>
-    <button class="btn btn-ghost" onclick="dpMove(1)" title="${wk ? '次の週' : '次の日'}">次 ›</button>
-    <button class="btn btn-ghost" onclick="dpGo(todayStr())">${wk ? '今週' : '今日'}</button>
-    <input type="date" value="${dp.date}" style="width:150px" onchange="if(this.value)dpGo(this.value)" title="日付で選ぶ">
-    ${dp.base ? '' : `<span class="dp-seg"><button class="${wk ? 'on' : ''}" onclick="dpSetView('week')">週の表</button><button class="${wk ? '' : 'on'}" onclick="dpSetView('day')">1日の表</button></span>`}
+  const menu = `<details class="dv-menu"><summary>設定 ▾</summary><div onclick="this.parentNode.open=false">
+      <button onclick="dpSetBase(true)"><b>毎週の送迎の形</b><small>曜日ごとの、いつもの車と乗る人</small></button>
+      <button onclick="dpOpenConf()"><b>車・職員</b><small>名前・並び順・出発の時刻</small></button>
+      <button onclick="dpCopyPrevWeek()"><b>前の週の「職員の動き」を写す</b><small>まだ入っていない日だけ</small></button>
+      <button onclick="dpOpenPaste()"><b>シートから取り込む</b><small>「日常業務分担」を貼り付ける</small></button>
+      <button class="ph" onclick="printDispatch()"><b>印刷</b><small>いま開いている表を紙に出す</small></button></div></details>`;
+  const here = dpMonday(todayStr()) === mon;
+  const bar = `<div class="dv-bar no-print">
+    <button class="btn btn-ghost ar" onclick="dpWeekMove(-1)" aria-label="前の週">‹</button>
+    <label class="dv-wk" title="日付で選ぶ">${dpMD(days[0])}〜${dpMD(days[days.length - 1])}<input type="date" value="${dp.date}" onchange="if(this.value)dpGo(this.value)"></label>
+    <button class="btn btn-ghost ar" onclick="dpWeekMove(1)" aria-label="次の週">›</button>
+    ${here && (wk || dp.date === todayStr()) ? '' : `<button class="btn btn-ghost tx" onclick="${wk ? 'dpGo' : 'dpPickDay'}(todayStr())">${wk ? '今週' : 'きょう'}</button>`}
     <span class="sp"></span>
-    ${dp.base ? '' : `<button class="btn btn-ghost" onclick="dpSetBase(true)">送迎のふだんの形</button>`}
-    <button class="btn btn-ghost" onclick="dpOpenConf()">車・職員</button>
-    ${dp.base ? '' : `<button class="btn btn-primary" onclick="printDispatch()"><svg class="ic"><use href="#ic-print"></use></svg> 印刷</button>`}
-  </div>`;
+    ${dp.base ? '' : menu + `<button class="btn btn-ghost pr" onclick="printDispatch()"><svg class="ic"><use href="#ic-print"></use></svg> 印刷</button>`}
+  </div>${dp.base ? '' : dpStripHtml(days)}`;
   let head = '';
   if (dp.base) {
-    head = `<div class="dp-basebar no-print">送迎の「ふだんの形」を直しています（毎週くり返す形）
+    head = `<div class="dp-basebar no-print">毎週の送迎の形を直しています
       <button class="btn btn-primary btn-xs" style="margin-left:10px" onclick="dpSetBase(false)">終わる</button><br>
       <small>ここで変えると、<b>${dpDateLabel(mon)}の週から先</b>に効きます。前の週の表は変わりません。休み・午前だけの日の出し入れは自動なので、ここには書かなくて大丈夫です。</small></div>`;
   } else if (!dpHasBase() || !getDpStaff().length) {
@@ -8660,32 +8781,8 @@ function renderDispatch() {
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="dpOpenPaste()">シートから取り込む</button>
       <button class="btn btn-ghost" onclick="dpSetBase(true)">画面で1つずつ決める</button><button class="btn btn-ghost" onclick="dpOpenConf()">車・職員を決める</button></div></div>`;
   }
-  if (!dp.base && dpHasBase()) head += dpCareHtml(wk ? days : [dp.date]);
-  box.innerHTML = bar + head + (wk ? dpWeekHtml(days) : dpDayHtml(dp.date));
+  box.innerHTML = bar + head + (wk ? dpWeekHtml(days) : dpDayScreen(dp.date));
   applyNavForPage('dispatch');
-}
-function dpCareHtml(days) {
-  const list = [], tdy = todayStr();
-  const add = (d, p) => { const g = list.find(x => x.p.t === p.t); if (g) g.ds.push(d); else list.push({ ds: [d], p }); };     // 同じことが何日も続くときは1行にまとめる
-  if (!days.some(d => d >= tdy)) return '';                 // 過ぎた週・日には出さない
-  days.filter(d => d >= tdy).forEach(d => {
-    dpProblems(d).forEach(p => add(d, p));
-    if (isOpenDay(d) && !Object.keys(dpStaffDay(d)).length) add(d, { k:'nostaff', t:'職員の動きがまだ入っていません' });
-  });
-  if (!list.length) return `<div class="dp-ok no-print">✓ 運転する人・乗る車は、ぜんぶ決まっています</div>`;
-  const cv = getDpConf().vehicles;
-  const row = ({ ds, p }) => {
-    const d = ds[0], many = ds.length > 1; let b = '';
-    const q = `'${d}','${p.slot || ''}','${p.veh || ''}'`;
-    if (p.k === 'seat') b = (many ? `<span class="dp-nt">${dpMD(d)}は</span>` : '') + cv.map(v => `<button class="btn btn-ghost btn-xs" onclick="dpQuickSeat('${d}','${p.slot}','${v.id}','${p.id}')">${esc(v.name)}に入れる</button>`).join('')
-                          + `<button class="btn btn-ghost btn-xs" onclick="dpQuickNone('${d}','${p.slot}','${p.id}')">送迎なし</button>`;
-    if (p.k === 'odd' || p.k === 'dup' || p.k === 'cap') b = `<button class="btn btn-ghost btn-xs" onclick="dpOpenRun(${q})">${many ? dpMD(d) + 'の' : ''}便を直す</button>`;
-    if (p.k === 'odd' && !many) b += `<button class="btn btn-ghost btn-xs" onclick="dpOpenPlan('${p.id}','${d}')">出勤予定を直す</button>`;
-    if (p.k === 'driver') b = `<button class="btn btn-ghost btn-xs" onclick="dpOpenDriver(${q})">${many ? dpMD(d) + 'の' : ''}運転する人を選ぶ</button>`;
-    return `<li>${days.length < 2 ? '' : `<span class="d">${many ? ds.map(x => DAYS_JP[dpDow(x)]).join('・') + '曜' : `${dpMD(d)}（${DAYS_JP[dpDow(d)]}）`}</span>`}<span>${esc(p.t)}</span>${b}</li>`;
-  };
-  return `<div class="dp-care no-print"><b class="h">⚠ まだ決まっていないこと　${list.length}件</b><ul>${list.slice(0, 5).map(row).join('')}</ul>
-    ${list.length > 5 ? `<details><summary style="cursor:pointer;margin-top:4px">ほか ${list.length - 5}件を見る</summary><ul>${list.slice(5).map(row).join('')}</ul></details>` : ''}</div>`;
 }
 // 乗る人の並び（1つの便）
 function dpTripHtml(date, slot, run, nm) {
@@ -8748,14 +8845,14 @@ function dpShownVeh(days, slot) {
     return (r && (dpRiders(r).length || r.note)) || dpDrivers(d, slot, v.id).length;
   }));
 }
-const dpCellHtml = c => c ? (c.v ? `<span class="dp-mk">${esc((dpVeh(c.v) || {}).mark || '？')}</span>` : '') + (c.t ? `<span class="dp-tx">${esc(c.t)}</span>` : '') : '';
+const dpCellHtml = (c, wide) => c ? (c.v ? (wide ? `<span class="dv-mk">${esc((dpVeh(c.v) || {}).mark || '？')} ${esc(dpVehName(c.v))}</span>` : `<span class="dp-mk">${esc((dpVeh(c.v) || {}).mark || '？')}</span>`) : '') + (c.t ? `<span class="dp-tx">${esc(c.t)}</span>` : '') : '';
 function dpWeekHtml(days) {
   const nm = dpShortNames(), tdy = todayStr(), n = DP_COLS.length;
   const open = days.map(d => dp.base || isOpenDay(d));
   const cg = `<colgroup><col style="width:92px">${days.map(() => DP_COLS.map(() => '<col>').join('')).join('')}</colgroup>`;
   const thead = `<thead><tr><th class="nm"></th>${days.map((d, i) => dp.base
       ? `<th class="dl" colspan="${n}">${DAYS_JP[dpDow(d)]}曜日</th>`
-      : `<th class="day dl${d === tdy ? ' now' : ''}" colspan="${n}" onclick="dpOpenMemo('${d}')" title="押すと、行事や来客のメモを書けます">${dpMD(d)}（${DAYS_JP[dpDow(d)]}）${d === tdy ? '<span class="no-print">今日</span>' : ''}${dpIsOwnDay(d) ? '<span class="no-print" style="font-size:11px;font-weight:400"> 送迎はこの日だけの形</span>' : ''}
+      : `<th class="day dl${d === tdy ? ' now' : ''}" colspan="${n}" onclick="dpPickDay('${d}')" title="押すと、この日の画面へ">${dpMD(d)}（${DAYS_JP[dpDow(d)]}）${d === tdy ? '<span class="no-print">今日</span>' : ''}${dpIsOwnDay(d) ? '<span class="no-print" style="font-size:11px;font-weight:400"> 変更あり</span>' : ''}
          <span class="memo">${esc(dpMemo(d)) || (open[i] ? '' : '休所日')}</span></th>`).join('')}</tr>
     ${dp.base ? '' : `<tr><th class="nm sub">職員</th>${days.map(() => DP_COLS.map((c, j) => `<th class="sub${j ? '' : ' dl'}">${c.n}</th>`).join('')).join('')}</tr>`}</thead>`;
   let rows = '';
@@ -8784,11 +8881,9 @@ function dpWeekHtml(days) {
     <div class="dp-wrap"><table class="dp">${cg}${thead}<tbody>${rows}</tbody></table></div>
     <div class="dp-legend"><span>${getDpConf().vehicles.map(v => `<b>${esc(v.mark)}</b> ${esc(v.name)}`).join('　')}</span>
       <span><span style="font-size:10px;border:1px solid #8b8e98;border-radius:3px;padding:0 2px">迎</span> 昼に迎えに行く人</span>
-      <span class="no-print"><s>名前</s> お休み・時間が違うので乗らない人（紙には出ません）</span>${dp.base ? '' : dpCalLegend(days[0])}</div>
-    ${dp.base ? '' : `<div class="no-print" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-ghost" onclick="dpCopyPrevWeek()">前の週の「職員の動き」を写す</button>
-      <button class="btn btn-ghost" onclick="dpOpenPaste()">シートから取り込む</button></div>`}`;
+      <span class="no-print"><s>名前</s> お休み・時間が違うので乗らない人（紙には出ません）</span>${dp.base ? '' : dpCalLegend(days[0])}</div>`;
 }
+// 紙に出す1日の表（画面は dpDayScreen）
 function dpDayHtml(date) {
   const nm = dpShortNames(), memo = dpMemo(date);
   const h = `<div class="dp-dayhead">${dpDateLabel(date)}</div>
@@ -8813,24 +8908,22 @@ function dpDayHtml(date) {
 }
 function dpRefresh() { if (curPage === 'dispatch') keepPagePos(renderDispatch); }
 function dpGo(d) { dp.date = d; renderDispatch(); }
-function dpMove(n) {
-  if (dp.view === 'week') { dpGo(dpAdd(dpMonday(dp.date), n * 7)); return; }
-  let d = dp.date; for (let i = 0; i < 14; i++) { d = dpAdd(d, n); if (isOpenDay(d)) break; }     // 1日の表は、休所日を飛ばす
-  dpGo(d);
-}
-function dpSetView(v) { dp.view = v; setViewProp('dpView', v); renderDispatch(); }
-function dpSetBase(on) { dp.base = on; dp.view = on ? 'week' : (getView().dpView || 'week'); renderDispatch(); window.scrollTo(0, 0); }
+function dpWeekMove(n) { dpUndo = null; dpGo(dp.view === 'week' ? dpAdd(dpMonday(dp.date), n * 7) : dpAdd(dp.date, n * 7)); }
+function dpSetView(v) { dp.view = v; renderDispatch(); }
+function dpSetBase(on) { if (on) dp.back = dp.view; dp.base = on; dp.view = on ? 'week' : (dp.back || 'day'); renderDispatch(); window.scrollTo(0, 0); }
 function dpHelp() {
   const li = [
-    '<b>送迎・動き</b>の画面に、送迎表・職員の動き・ピザと厨房の配置が1つにまとまっています。<b>週の表</b>と<b>1日の表</b>を切り替えられ、どちらも印刷できます（週＝A3横、1日＝A4縦）',
-    '送迎は、曜日ごとの<b>「ふだんの形」</b>を1回決めれば、あとは出勤予定から自動で出し入れします。<b>休みの人は外れ</b>、この日だけ午前の人は夕の便から外れて「昼の送りが決まっていません」と出ます',
-    '<b>運転する人</b>は、職員の行のマス（朝迎・昼送・夕送）を押して車を選ぶと決まります',
-    '車のマスを押すと、乗る人を足す・外す・ほかの車から移す・①②に分けることができます。<b>この日だけ</b>変わり、ふだんの形はそのままです',
+    '開くと、<b>きょうの送迎</b>が朝・昼・夕の順に出ます。上の曜日を押すと、その日に変わります。<b>「あと◯」</b>は、まだ決まっていないことの数です',
+    '<b>名前を押す</b>と、どの車に乗るかを変えられます。<b>「運転」を押す</b>と、運転する人を変えられます。<b>「＋ 選ぶ」</b>では、まとめて出し入れできます',
+    '変わるのは<b>その日だけ</b>です。押したらすぐ保存され、まちがえたら<b>「元に戻す」</b>で戻せます',
+    '毎週くり返す形は、<b>設定 → 毎週の送迎の形</b>で直します。直した週から先に効きます',
+    '<b>休みの人は自動で外れ</b>ます。この日だけ午前の人は夕の便から外れて、昼の車を決めるように出ます',
+    '<b>職員の動き</b>は、名前の行かマスを押して入れます。朝迎・昼送・夕送で車を選ぶと、運転する人になります。2人で乗るときも、ここで両方に入れます',
     '<b>ピザ・厨房</b>の人は、出勤予定の作業から出ています。名前を押すと、その日の作業を変えられます（工賃の時給もその作業のものになります）',
-    '<b>だれが来るか・午前だけか・何の作業か</b>は、出欠席管理の出勤予定から来ています。この画面でも1人ずつ直せます。まとめて直すときは、左のメニューの「出欠席管理 ↗」から',
+    '<b>だれが来るか・午前だけか・何の作業か</b>は、出欠席管理の出勤予定から来ています。まとめて直すときは「出欠席管理 ↗」から',
     '<b>📅</b> は、その職員のGoogleカレンダーの予定です（共有した人だけ・見るだけ）。手で文字を入れると、そちらが優先されます。「非公開」の予定は「予定あり」とだけ出ます',
-    'いまの「日常業務分担」のシートは、<b>シートから取り込む</b>で貼り付けられます',
-  ].map(t => `<li>${t.replace('<b>送迎・動き</b>の画面に、', '')}</li>`).join('');
+    '印刷は、1日＝A4縦、<b>週</b>を開いているとき＝A3横です',
+  ].map(t => `<li>${t}</li>`).join('');
   document.getElementById('help-content').innerHTML = `<ul style="margin:0 0 0 18px;line-height:1.95;font-size:14px">${li}</ul>`;
 }
 // ── 送迎・1日の動き：職員のカレンダー（受付係が読む。試作 2026-12-21） ─────
@@ -8876,11 +8969,11 @@ function dpCalCell(date, name, col) {
     return e.s < a && Math.min(e.n, b) - a >= 30 ? { txt: '→', e } : null;
   }).filter(Boolean);
 }
-function dpStaffCell(date, x, col, cell) {
+function dpStaffCell(date, x, col, cell, wide) {
   const ev = dpCalCell(date, x.name, col);
-  if (!ev.length) return dpCellHtml(cell);
+  if (!ev.length) return dpCellHtml(cell, wide);
   const tip = esc('カレンダー：' + ev.map(v => v.e.label + ' ' + v.e.t).join('／'));
-  return dpCellHtml(cell) + (cell && cell.t ? `<span class="dp-cal no-print" title="${tip}"> 📅</span>`
+  return dpCellHtml(cell, wide) + (cell && cell.t ? `<span class="dp-cal no-print" title="${tip}"> 📅</span>`
     : `<span class="dp-cal" title="${tip}">${ev.map(v => v.txt === '→' ? '→' : '📅' + esc(v.txt)).join('<br>')}</span>`);
 }
 function dpCalLegend(date) {
@@ -8892,11 +8985,174 @@ function dpCalLegend(date) {
 }
 
 
+// ── 1日の画面（便ごとに、車・運転する人・乗る人をそのまま押して直す。2026-12-21 組み直し） ─────────
+// ・決まっていないことは、その場所に出す。上の「あと◯つ」からも、同じ入力がすぐ開く
+// ・1つ押すごとに保存。まちがえたら「元に戻す」
+let dpUndo = null;                               // 直前の変更 { u:[[キー, 前, 後]], say, date }
+function dpUndoLast() {
+  const h = dpUndo, all = getDispatch(); dpUndo = null;
+  if (!h) return;
+  const js = x => JSON.stringify(x == null ? null : x);
+  if (h.u.some(([k, , now]) => js(all[k]) !== js(now))) { toast('そのあとに変わっているので、戻せませんでした', 'ng'); dpRefresh(); return; }
+  h.u.forEach(([k, old]) => { if (old == null) delete all[k]; else all[k] = old; });
+  saveDispatch(all); dpRefresh(); toast('元に戻しました', 'ok');
+}
+// その日に決めること（過ぎた日には出さない）
+function dpTodo(date) {
+  if (date < todayStr() || !isOpenDay(date) || !dpHasBase()) return [];
+  const ord = p => DP_SLOTS.findIndex(x => x.k === p.slot), out = dpProblems(date).sort((a, b) => ord(a) - ord(b));      // 朝→昼→夕の順
+  if (getDpStaff().length && !Object.keys(dpStaffDay(date)).length) out.push({ k:'nostaff' });
+  return out;
+}
+function dpTodoBtn(date, p, nm) {
+  const s = dpSlotName(p.slot), a = `'${date}','${p.slot}'`;
+  const [t, f] = p.k === 'driver' ? [`${s}　${dpVehName(p.veh)}の運転`, `dpOpenDriver(${a},'${p.veh}')`]
+    : p.k === 'seat' ? [`${s}　${nm[p.id]}さんの車`, `dpOpenRider(${a},'${p.id}')`]
+    : p.k === 'odd'  ? [`${s}　${nm[p.id]}さん（予定は${dpNeedTxt(dpNeed(p.id, date))}）`, `dpOpenRider(${a},'${p.id}')`]
+    : p.k === 'dup'  ? [`${s}　${nm[p.id]}さんが2台に`, `dpOpenRider(${a},'${p.id}')`]
+    : p.k === 'cap'  ? [`${s}　${dpVehName(p.veh)}の人数`, `dpOpenPick(${a},'${p.veh}')`]
+    : ['職員の動き', `document.getElementById('dv-staff').scrollIntoView({behavior:'smooth'})`];
+  return `<button onclick="${f}">${esc(t)}<span aria-hidden="true">›</span></button>`;
+}
+// 上の帯：曜日を押して行き来する。決めることが残っている日は「あと◯」
+function dpStripHtml(days) {
+  const tdy = todayStr(), wk = dp.view === 'week';
+  return `<div class="dv-strip no-print">${days.map(d => {
+    const n = dpTodo(d).length, open = isOpenDay(d), on = !wk && d === dp.date;
+    const s = !open ? '休所' : d < tdy ? '' : n ? `あと${n}` : '✓ OK';
+    return `<button class="${on ? 'on' : ''}${n ? ' todo' : ''}" ${on ? 'aria-current="date"' : ''} onclick="dpPickDay('${d}')"><b>${d === tdy ? 'きょう' : `${DAYS_JP[dpDow(d)]} ${Number(d.slice(8))}`}</b><small>${s}</small></button>`;
+  }).join('')}<button class="wk${wk ? ' on' : ''}" onclick="dpSetView('week')"><b>週</b><small>まとめて見る</small></button></div>`;
+}
+function dpPickDay(d) { dp.view = 'day'; dpUndo = null; dpGo(d); }
+// つぎに出る便（きょうだけ）。出発から30分たったら、次の便へ
+function dpNextSlot(date) {
+  if (date !== todayStr()) return '';
+  const n = new Date(), now = n.getHours() * 60 + n.getMinutes(), tm = getDpConf().times;
+  const s = DP_SLOTS.find(x => { const t = timeToMin(tm[x.k] || ''); return t == null || now < t + 30; });
+  return s ? s.k : '';
+}
+function dpCarHtml(date, slot, v, nm) {
+  const run = (dpRuns(date)[slot] || {})[v.id] || null, a = `'${date}','${slot}'`;
+  const trips = ((run && run.trips) || []).map(t => t.filter(id => nm[id])).filter(t => t.length);
+  const ride = id => dpRides(dpState(id, date, slot, run)), all = [].concat(...trips), n = all.filter(ride).length;
+  const dr = dpDrivers(date, slot, v.id), std = getDpConf().times[slot] || '';
+  const chip = id => {
+    const need = dpNeed(id, date), odd = dpState(id, date, slot, run) === 'odd';
+    return `<button class="dv-p${odd ? ' odd' : ''}" onclick="dpOpenRider(${a},'${id}')">${esc(nm[id])}${slot === 'noon' && need.go === 'noon' ? '<small>迎え</small>' : ''}${odd ? `<small>予定は${dpNeedTxt(need)}</small>` : ''}</button>`;
+  };
+  const off = all.filter(id => !ride(id)), why = id => dpNeedTxt(dpNeed(id, date));
+  const extra = [run && run.time && run.time !== std ? `${run.time}発` : '', run && run.note || ''].filter(Boolean).join('　');
+  const pick = t => `<button class="dv-add" onclick="dpOpenPick(${a},'${v.id}')">${t}</button>`;
+  if (!n && !dr.length && !extra && !off.length) return `<div class="dv-car idle"><span>${esc(v.mark)} ${esc(v.name)}</span><span>使いません</span>${pick('＋ 使う')}</div>`;
+  const live = trips.map((t, i) => ({ i, on: t.filter(ride) })).filter(x => x.on.length);
+  return `<div class="dv-car">
+    <div class="dv-carh"><b>${esc(v.mark)} ${esc(v.name)}</b><span>${n ? n + '人' : ''}</span></div>
+    ${dr.length ? `<button class="dv-drv" onclick="dpOpenDriver(${a},'${v.id}')"><small>運転</small>${esc(dr.map(x => x.name).join('・'))}</button>`
+      : n ? `<button class="dv-drv none" onclick="dpOpenDriver(${a},'${v.id}')">運転する人を決める</button>` : ''}
+    ${live.map((x, k) => `<div class="dv-ps">${trips.length > 1 ? `<span class="dv-no">${x.i + 1}回目</span>` : ''}${x.on.map(chip).join('')}${k === live.length - 1 ? pick('＋ 選ぶ') : ''}</div>`).join('') || `<div class="dv-ps">${pick('＋ 乗る人を選ぶ')}</div>`}
+    ${extra ? `<div class="dv-note">${esc(extra)}</div>` : ''}
+    ${off.length ? `<div class="dv-off">乗らない人　${off.map(id => `${esc(nm[id])}（${why(id)}）`).join(' ')}</div>` : ''}
+  </div>`;
+}
+function dpDayScreen(date) {
+  const nm = dpShortNames(), memo = dpMemo(date), todo = dpTodo(date);
+  const h = `<div class="dv-head"><div class="dv-date">${dpDateLabel(date)}</div>
+    <button class="dv-memo${memo ? ' has' : ''}" onclick="dpOpenMemo('${date}')">${memo ? esc(memo) : '＋ 行事・来客のメモ'}</button></div>`;
+  if (!isOpenDay(date)) return h + '<div class="notice notice-warn">この日は休所日です。</div>';
+  const undo = dpUndo && dpUndo.say && dpUndo.date === date ? `<div class="dv-undo"><span>${esc(dpUndo.say)}</span><button onclick="dpUndoLast()">元に戻す</button></div>` : '';
+  const st = todo.length ? `<div class="dv-todo"><b>あと${todo.length}つ決めれば完了</b><div>${todo.map(p => dpTodoBtn(date, p, nm)).join('')}</div></div>`
+    : date >= todayStr() && dpHasBase() ? '<div class="dv-done">✓ ぜんぶ決まっています</div>' : '';
+  const nx = dpNextSlot(date), past = k => nx && DP_SLOTS.findIndex(x => x.k === k) < DP_SLOTS.findIndex(x => x.k === nx);
+  const fold = k => past(k) && window.innerWidth <= 1000 && !dp.past && !todo.some(p => p.slot === k);          // スマホでは、出発した便をたたんでおく（決まっていないことがある便は、たたまない）
+  const slots = DP_SLOTS.map(s => {
+    const t = getDpConf().times[s.k], wait = todo.filter(p => p.k === 'seat' && p.slot === s.k);
+    return `<section class="dv-slot"><div class="dv-sloth"><b>${s.n}</b><span>${t ? esc(t.replace(/^0/, '')) + ' 出発' : ''}</span>${nx === s.k ? '<em>つぎの便</em>' : ''}${fold(s.k) ? '<button class="dv-add" onclick="dp.past=true;dpRefresh()">出発した便を見る</button>' : ''}</div>${fold(s.k) ? '</section>' : `
+      ${wait.length ? `<div class="dv-wait"><small>車が決まっていない人</small><div class="dv-ps">${wait.map(p => `<button class="dv-p odd" onclick="dpOpenRider('${date}','${s.k}','${p.id}')">${esc(nm[p.id])}<small>車を選ぶ</small></button>`).join('')}</div></div>` : ''}
+      ${dpShownVeh([date], s.k).map(v => dpCarHtml(date, s.k, v, nm)).join('')}</section>`}`;
+  }).join('');
+  const sd = dpStaffDay(date), staff = dpShownStaff([date]);
+  const colName = c => c.k === 'w1' ? '午前' : c.k === 'w2' ? '午後' : c.n;
+  const tr = staff.map(x => {
+    const cs = DP_COLS.map(c => ({ c, y: dpStaffCell(date, x, c.k, (sd[x.id] || {})[c.k], true) }));
+    return `<tr onclick="dpOpenStaff('${date}','${x.id}','w1')"><th>${esc(x.name)}</th>${cs.map(({ c, y }) =>
+      `<td data-l="${colName(c)}" class="${!y ? 'none' : />→<\/span>$/.test(y) ? 'cont' : ''}" onclick="event.stopPropagation();dpOpenStaff('${date}','${x.id}','${c.k}')">${y}</td>`).join('')}${cs.some(z => z.y) ? '' : '<td class="empty">まだ入っていません</td>'}</tr>`;
+  }).join('');
+  const jump = `<div class="dv-jump">${[['dv-staff', '職員の動き'], ['dv-place', 'ピザ・厨房']].map(([k, t]) => `<button onclick="document.getElementById('${k}').scrollIntoView({behavior:'smooth'})">${t} ↓</button>`).join('')}</div>`;
+  return h + undo + st + jump + `<div class="dv-slots">${slots}</div>
+    ${dpIsOwnDay(date) ? `<div class="dv-own">この日だけ、いつもの送迎から変えています　<button onclick="dpBackToBase('${date}')">いつもの形に戻す</button></div>` : ''}
+    <h3 class="dv-h" id="dv-staff">職員の動き</h3>
+    ${staff.length ? `${Object.keys(sd).length ? '' : `<div class="dv-own">まだ入っていません　<button onclick="dpCopyPrevWeek()">前の週と同じ動きを入れる</button></div>`}
+      <table class="dv-staff"><thead><tr><th></th>${DP_COLS.map(c => `<th>${colName(c)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table>`
+      : '<p class="dp-nt">「設定」→「車・職員」で名前を入れると、ここに出ます</p>'}
+    <div class="dp-legend">${dpCalLegend(date)}</div>
+    <h3 class="dv-h" id="dv-place">ピザ・厨房</h3>
+    <div class="dv-places">${DP_PLACES.map(w => { const p = dpPlace(date, w); return `<div><b>${w}</b>${p.staff.length ? `<span class="dv-note">職員 ${esc(p.staff.join('・'))}</span>` : ''}
+      <div class="dv-ps">${p.members.map(x => `<button class="dv-p" onclick="dpOpenPlan('${x.id}','${date}')">${esc(nm[x.id])}${x.half ? `<small>${x.half}</small>` : ''}</button>`).join('')}<button class="dv-add" onclick="dpOpenPlace('${date}','${w}')">＋ 入る人</button></div></div>`; }).join('')}</div>`;
+}
+
+// 乗る場所を決める（to＝車／''＝まだ決めない／'none'＝この日は乗らない）。1つの便に、同じ人は1台だけ
+function dpSeat(date, slot, id, to) {
+  const runs = dpClone(dpRuns(date)), o = runs[slot] = runs[slot] || {}, key = id + '|' + slot, nm = dpShortNames()[id] || '';
+  Object.keys(o).forEach(v => {
+    if (v === to && dpRiders(o[v]).indexOf(id) >= 0) return;             // もう乗っている車では、順番を変えない
+    o[v].trips = (o[v].trips || []).map(t => t.filter(x => x !== id)).filter(t => t.length);
+    if (o[v].keep) o[v].keep = o[v].keep.filter(x => x !== id);
+  });
+  runs.none = (runs.none || []).filter(k => k !== key);
+  if (to === 'none') runs.none.push(key);
+  else if (to) {
+    const r = o[to] = o[to] || {}; if (!r.trips || !r.trips.length) r.trips = [[]];
+    if (dpRiders(r).indexOf(id) < 0) r.trips[r.trips.length - 1].push(id);
+    if (dpState(id, date, slot, r) !== 'ok') r.keep = (r.keep || []).filter(x => x !== id).concat(id);     // 人が選んだ＝そのとおりに乗せる
+  }
+  if (!runs.none.length) delete runs.none;
+  dpPutRuns(date, runs);
+  dpUndo.say = `${dpSlotName(slot)}：${nm}さん → ${to === 'none' ? '乗らない' : to ? dpVehName(to) : 'まだ決めない'}（この日だけ）`;
+  dpRefresh();
+}
+// 名前を押したとき：どの車に乗る？
+function dpOpenRider(date, slot, id) {
+  const nm = dpShortNames()[id], o = dpRuns(date)[slot] || {}, need = dpNeed(id, date);
+  if (!nm) return;
+  dpE = { k:'rider' };
+  const go = to => `dpClose();dpSeat('${date}','${slot}','${id}','${to}')`;
+  const cars = getDpConf().vehicles.map(v => {
+    const r = o[v.id], cur = r && dpRiders(r).indexOf(id) >= 0, dr = dpDrivers(date, slot, v.id).map(x => x.name).join('・');
+    const n = r ? dpRiders(r).filter(x => getMember(x) && dpRides(dpState(x, date, slot, r))).length : 0;
+    const odd = cur && dpState(id, date, slot, r) !== 'ok';
+    return `<button class="${cur ? 'cur' : ''}" onclick="${cur && !odd ? 'dpClose()' : go(v.id)}"><b>${esc(v.mark)} ${esc(v.name)}</b><small>${cur ? (odd ? 'このまま乗せる' : 'いま乗っています') : esc([dr ? '運転 ' + dr : '', n + '人'].filter(Boolean).join('　'))}</small></button>`;
+  }).join('');
+  dpShow(`${esc(nm)}さん　${dpSlotName(slot)}の車`, `${dpDateLabel(date)}　出勤予定：${dpNeedTxt(need)}`, `<div class="dv-choice">${cars}
+    <button onclick="${go('none')}"><b>この日は乗らない</b><small>自分で来る・家族の送迎など</small></button></div>
+    <p class="dp-nt" style="margin:10px 0 18px">変わるのはこの日だけです。毎週の形はそのまま残ります。</p>
+    <button class="btn btn-ghost" onclick="dpClose();dpOpenPlan('${id}','${date}')">お休み・午前だけなど、出勤予定を直す</button>`);
+}
+// 車から：乗る人を選ぶ（黒＝乗っている。押すたびに入れる・外す）
+function dpOpenPick(date, slot, veh) { dpE = { k:'pick', date, slot, veh }; dpPaintPick(); }
+function dpPickTap(id, on) { const e = dpE; dpSeat(e.date, e.slot, id, on ? '' : e.veh); dpPaintPick(); }
+function dpPaintPick() {
+  const { date, slot, veh } = dpE, nm = dpShortNames(), o = dpRuns(date)[slot] || {}, at = {};
+  Object.keys(o).forEach(v => dpRiders(o[v]).forEach(id => { if (dpRides(dpState(id, date, slot, o[v]))) at[id] = v; }));
+  const ms = getMembers().filter(m => isActiveOn(m, date)), fit = ms.filter(m => at[m.id] === veh || dpFits(dpNeed(m.id, date), slot)), rest = ms.filter(m => fit.indexOf(m) < 0);
+  const btn = m => { const on = at[m.id] === veh, s = on ? '' : at[m.id] ? 'いま ' + dpVehName(at[m.id]) : fit.indexOf(m) < 0 ? dpNeedTxt(dpNeed(m.id, date)) : '';
+    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="dpPickTap('${m.id}',${on})">${on ? '✓ ' : ''}${esc(nm[m.id])}${s ? `<br><small>${esc(s)}</small>` : ''}</button>`; };
+  dpShow(`${dpSlotName(slot)}　${esc(dpVehName(veh))}に乗る人`, `${dpDateLabel(date)}　押すと入る・もう一度押すと外れる（すぐ保存されます）`, `
+    <div class="dp-pick">${fit.map(btn).join('') || '<span class="dp-nt">この便に合う人がいません</span>'}</div>
+    <details class="dp-f" style="margin-top:16px"${dpE.rest ? ' open' : ''} ontoggle="if(dpE)dpE.rest=this.open"><summary style="cursor:pointer;font-size:13px;font-weight:700">ほかの人（お休み・時間が合わない）</summary><div class="dp-pick" style="margin-top:8px">${rest.map(btn).join('')}</div></details>
+    <button class="btn btn-ghost" onclick="dpOpenRun('${date}','${slot}','${veh}')">乗る順番・2回に分ける・ひとこと</button>`);
+}
+
 // ── 送迎・1日の動き：書きこむ ───────────────────────────
 function dpPut(key, val) {
-  const all = getDispatch();
-  if (val == null) delete all[key]; else all[key] = val;
-  saveDispatch(all);
+  dpPutAll({ [key]: val });
+}
+function dpPutAll(ch, say) {                               // まとめて1回で保存し、直前の形をおぼえておく（元に戻す用）
+  const all = getDispatch(), u = [];
+  Object.keys(ch).forEach(k => {
+    u.push([k, all[k] == null ? null : dpClone(all[k]), ch[k] == null ? null : dpClone(ch[k])]);
+    if (ch[k] == null) delete all[k]; else all[k] = ch[k];
+  });
+  saveDispatch(all); dpUndo = { u, say: say || '', date: dp.date };
 }
 const dpRunsKey = date => dp.base ? 'b|' + dpDow(date) + '|' + dpMonday(date) + '|runs' : 'd|' + date + '|runs';
 const dpRunEmpty = r => !r || (!dpRiders(r).length && !r.note && !r.time);
@@ -8904,31 +9160,18 @@ function dpPutRuns(date, runs) {
   DP_SLOTS.forEach(s => { const o = runs[s.k]; if (!o) return; Object.keys(o).forEach(v => { if (dpRunEmpty(o[v])) delete o[v]; }); });
   dpPut(dpRunsKey(date), runs);
 }
-function dpQuickSeat(date, slot, veh, id) {
-  const runs = dpClone(dpRuns(date)), o = runs[slot] = runs[slot] || {}, r = o[veh] = o[veh] || { trips: [[]] };
-  if (!r.trips || !r.trips.length) r.trips = [[]];
-  if (dpRiders(r).indexOf(id) < 0) r.trips[r.trips.length - 1].push(id);
-  dpPutRuns(date, runs); dpRefresh();
-  toast(`${dpMD(date)} ${dpSlotName(slot)}の${dpVehName(veh)}に入れました（この日だけ）`, 'ok');
-}
-// 「この日は送迎なし」＝決めたことを残す（また「決まっていません」と出ないように）
-function dpQuickNone(date, slot, id) {
-  const runs = dpClone(dpRuns(date));
-  (runs.none = runs.none || []).push(id + '|' + slot);
-  dpPutRuns(date, runs); dpRefresh(); toast('この日は送迎なしにしました', 'ok');
-}
 function dpBackToBase(date) {
-  showConfirm(`${dpDateLabel(date)}の送迎を、ふだんの形に戻します。\nこの日だけの変更は消えます。よろしいですか？`, () => { dpPut('d|' + date + '|runs', null); dpRefresh(); toast('ふだんの形に戻しました', 'ok'); });
+  showConfirm(`${dpDateLabel(date)}の送迎を、いつもの形に戻します。\nこの日だけの変更は消えます。よろしいですか？`, () => { dpPut('d|' + date + '|runs', null); dpRefresh(); toast('いつもの形に戻しました', 'ok'); });
 }
 function dpCopyPrevWeek() {
-  const all = getDispatch(); let n = 0;
+  const ch = {}; let n = 0;
   dpDays(dpMonday(dp.date)).forEach(d => {
     const from = dpStaffDay(dpAdd(d, -7));
     if (!isOpenDay(d) || !Object.keys(from).length || Object.keys(dpStaffDay(d)).length) return;        // もう入っている日は、さわらない
-    Object.keys(from).forEach(id => { all[dpStaffKey(d, id)] = dpClone(from[id]); }); n++;
+    Object.keys(from).forEach(id => { ch[dpStaffKey(d, id)] = dpClone(from[id]); }); n++;
   });
   if (!n) { toast('写せる日がありません（もう入っているか、前の週が空です）', 'ng'); return; }
-  saveDispatch(all); dpRefresh(); toast(`${n}日ぶん写しました。違うところだけ直してください`, 'ok');
+  dpPutAll(ch, `前の週の職員の動きを、${n}日ぶん入れました`); dpRefresh(); toast(`${n}日ぶん写しました。違うところだけ直してください`, 'ok');
 }
 
 // ── 入力の画面 ───────────────────────────────────────
@@ -8980,18 +9223,27 @@ function dpSaveStaff() {
   dpPut(dpStaffKey(dpE.date, dpE.id), Object.keys(c).length ? c : null);
   dpClose(); dpRefresh(); toast('保存しました', 'ok');
 }
-// 運転する人（車の側から選ぶ。書きこむ先は職員の行）
+// 運転する人（車の側から選ぶ。書きこむ先は職員の行）。選ぶと、いまの人と代わる
 function dpOpenDriver(date, slot, veh) {
   const sd = dpStaffDay(date);
   dpE = { k:'driver', date, slot, veh };
-  dpShow(`${dpSlotName(slot)}の${esc(dpVehName(veh))}を運転する人`, dpDateLabel(date), `<div class="dp-pick">${getDpStaff().filter(x => !x.off).map(x => {
-    const c = (sd[x.id] || {})[slot] || {};
-    return `<button onclick="dpSetDriver('${x.id}')">${esc(x.name)}${c.v || c.t ? `<br><small>いま ${esc(c.v ? dpVehName(c.v) : '')} ${esc(c.t || '')}</small>` : ''}</button>`; }).join('')}</div>`);
+  dpShow(`${dpSlotName(slot)}　${esc(dpVehName(veh))}を運転する人`, dpDateLabel(date), `<div class="dv-choice">${getDpStaff().filter(x => !x.off).map(x => {
+    const c = (sd[x.id] || {})[slot] || {}, cur = c.v === veh;
+    const ev = dpCalCell(date, x.name, slot).map(e => e.txt === '→' ? e.e.t : e.txt).join('・');
+    const t = cur ? 'いまの運転（押すと外す）' : [c.v ? dpVehName(c.v) + 'を運転' : '', c.t || (ev ? '📅' + ev : '')].filter(Boolean).join('　');
+    return `<button class="${cur ? 'cur' : ''}" onclick="dpSetDriver('${x.id}')"><b>${esc(x.name)}</b><small>${esc(t)}</small></button>`; }).join('')}</div>`);
 }
 function dpSetDriver(id) {
-  const o = dpClone(dpStaffDay(dpE.date)[id] || {});
-  o[dpE.slot] = Object.assign({}, o[dpE.slot], { v: dpE.veh });
-  dpPut(dpStaffKey(dpE.date, id), o); dpClose(); dpRefresh(); toast('保存しました', 'ok');
+  const { date, slot, veh } = dpE, sd = dpStaffDay(date), ch = {}, was = ((sd[id] || {})[slot] || {}).v === veh;
+  const set = (who, v) => {
+    const o = dpClone(sd[who] || {}), c = Object.assign({}, o[slot]); if (v) c.v = v; else delete c.v;
+    if (c.v || c.t) o[slot] = c; else delete o[slot];
+    ch[dpStaffKey(date, who)] = Object.keys(o).length ? o : null;
+  };
+  dpDrivers(date, slot, veh).forEach(x => set(x.id, ''));
+  if (!was) set(id, veh);
+  const n = getDpStaff().find(x => x.id === id).name;
+  dpPutAll(ch, `${dpSlotName(slot)}の${dpVehName(veh)}：運転 → ${was ? 'まだ決めない' : n}`); dpClose(); dpRefresh();
 }
 
 // 1つの便（だれが乗るか）
@@ -9015,7 +9267,7 @@ function dpPaintRun() {
   const fit = all.filter(m => dpFits(needOf(m.id), slot)), rest = all.filter(m => fit.indexOf(m) < 0);
   const btn = m => `<button onclick="dpRunAdd('${m.id}')">${esc(nm[m.id])}${slot === 'noon' && needOf(m.id).go === 'noon' ? '（迎え）' : ''}${where[m.id] ? `<br><small>いま ${esc(dpVehName(where[m.id]))}</small>` : ''}</button>`;
   const free = fit.filter(m => !where[m.id]), other = fit.filter(m => where[m.id]);
-  dpShow(`${dpSlotName(slot)}の送迎　${esc(dpVehName(dpE.veh))}`, dp.base ? `ふだんの形・毎週${DAYS_JP[dow]}曜日` : dpDateLabel(date) + '　ここで変えると、この日だけ変わります', `
+  dpShow(`${dpSlotName(slot)}の送迎　${esc(dpVehName(dpE.veh))}`, dp.base ? `毎週${DAYS_JP[dow]}曜日` : dpDateLabel(date) + '　ここで変えると、この日だけ変わります', `
     ${trips}
     ${run.trips.length < 5 ? `<button class="btn btn-ghost btn-xs" onclick="dpRunSplit()" style="margin-bottom:14px">＋ ${run.trips.length + 1}回目を足す（戻って、もう一度出る）</button>` : ''}
     <div class="dp-f"><div class="l">この便に合う人（${slot === 'am' ? '朝から来る人' : slot === 'eve' ? '夕方までいる人' : '午前だけ・午後だけの人'}）</div>
@@ -9054,7 +9306,7 @@ function dpSaveRun() {
   if (runs.none) runs.none = runs.none.filter(k => !(moved[k.split('|')[0]] && k.split('|')[1] === slot));
   if (veh !== veh0) { if (o[veh] && !dpRunEmpty(o[veh])) o[veh0] = o[veh]; else delete o[veh0]; }   // 車を替えたら、相手の便と入れ替える
   o[veh] = run;
-  dpPutRuns(date, runs); dpClose(); dpRefresh(); toast(dp.base ? 'ふだんの形を保存しました' : '保存しました（この日だけ）', 'ok');
+  dpPutRuns(date, runs); dpClose(); dpRefresh(); toast(dp.base ? '毎週の形を保存しました' : '保存しました（この日だけ）', 'ok');
 }
 
 // 配置から、その日の出勤予定を変える
@@ -9278,6 +9530,7 @@ function dpPasteWrite(E, mon) {
 // ── 印刷（週＝A3横1枚／1日＝A4縦1枚）──────────────────────
 function dpPrintPrep() {
   const wk = dp.view === 'week', el = document.getElementById('page-dispatch');
+  if (!wk) document.getElementById('dispatch-content').innerHTML = dpDayHtml(dp.date);      // 紙は、表の形で出す
   document.body.classList.add('printing-dispatch'); if (!wk) document.body.classList.add('dp-dayprint');
   return wk ? fitToOnePage(el, 420, 297, 10, 12, 'fluid') : fitToOnePage(el, 210, 297, 14, 16, 'fluid');
 }
@@ -9285,6 +9538,7 @@ function printDispatch() {
   dpPrintPrep();
   window.print();
   clearPrintFit(); document.body.classList.remove('printing-dispatch', 'dp-dayprint');
+  renderDispatch();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -10354,7 +10608,7 @@ function hideCheer() {
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 // kind: 'daily'（その日の出欠を入力し終えた）/ 'month'（月の仕事が一区切り）/ 'backup'（バックアップ）/ 'clean'（要確認が0件）
 function cheer(kind, sub) {
-  if (getSettings().cheerOff) return;
+  if (APP_DP || getSettings().cheerOff) return;          // 送迎の入口では出さない（出欠の区切りのことばなので）
   const now = new Date();
   const dow = now.getDay(), h = now.getHours();
   const d = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -12462,10 +12716,10 @@ function tDispatch() {
     savePlanOverrides({ [planOvKey(a.id, W)]: { pattern:'am', workId:'tw1' } }); clearDataCache();
     tEq('この日だけ午前の人は、夕の便から外れる', dpState(a.id, W, 'eve', dpRuns(W).eve.ek), 'drop');
     tDeep('昼の送りが未定だと知らせる', dpProblems(W).map(x => [x.k, x.id, x.slot]), [['seat', a.id, 'noon']]);
-    dpQuickSeat(W, 'noon', 'sn', a.id);
+    dpSeat(W, 'noon', a.id, 'sn');
     tDeep('入れたら、知らせは消える', dpProblems(W).map(x => x.k), []);
     tOk('この日だけの形になり、ふだんは変わらない', dpIsOwnDay(W) && dpRiders(dpBaseRuns(3, W).noon.sn).length === 2);
-    dpPut('d|' + W + '|runs', null); dpQuickNone(W, 'noon', a.id);
+    dpPut('d|' + W + '|runs', null); dpSeat(W, 'noon', a.id, 'none');
     tDeep('「送迎なし」と決めたら、知らせは消える', dpProblems(W).map(x => x.k), []);
     dpPut('d|' + W + '|runs', null); savePlanOverrides({}); clearDataCache();
     const edit = fn => { const all = dpClone(getDispatch()); fn(all); saveDispatch(all); };
@@ -12478,6 +12732,22 @@ function tDispatch() {
     // ふだんの形は、変えた週から先だけに効く
     edit(all => { all['b|3|2026-04-06|runs'] = { am:{ sn:{ trips:[[a.id]] } } }; });
     tOk('前の週は、前の形のまま', !!dpBaseRuns(3, W).am.ek && !!dpBaseRuns(3, '2026-04-08').am.sn);
+    // 1日の画面：押して直す
+    dp.date = W; dpUndo = null; const bf = JSON.stringify(getDispatch());
+    dpSeat(W, 'am', b.id, 'sn');
+    tDeep('名前から車を変えると、1台だけに乗る', [dpRiders(dpRuns(W).am.ek), dpRiders(dpRuns(W).am.sn)], [[a.id], [b.id]]);
+    tOk('変えたことと「元に戻す」が出る', /元に戻す/.test(dpDayScreen(W)));
+    dpUndoLast(); tEq('元に戻すと、まったく同じに戻る', JSON.stringify(getDispatch()), bf);
+    dpSeat(W, 'eve', b.id, 'ek');
+    tEq('時間が合わない人も、人が選んだら乗せる', dpState(b.id, W, 'eve', dpRuns(W).eve.ek), 'ok');
+    dpUndoLast();
+    dpOpenDriver(W, 'am', 'ek'); dpSetDriver('s2');
+    tDeep('運転する人を選ぶと、前の人と代わる', dpDrivers(W, 'am', 'ek').map(x => x.id), ['s2']);
+    tEq('代わった人の、ほかの予定は残る', getDispatch()[dpStaffKey(W, 's1')].w1.t, 'ピザ');
+    dpUndoLast(); tDeep('運転も元に戻せる', dpDrivers(W, 'am', 'ek').map(x => x.id), ['s1']);
+    dpSeat(W, 'am', b.id, 'sn'); { const all = dpClone(getDispatch()); all['d|' + W + '|runs'].am.sn.note = '別の人が直した'; saveDispatch(all); }
+    dpUndoLast(); tEq('あとから変わっていたら、上書きして戻さない', dpRuns(W).am.sn.note, '別の人が直した');
+    saveDispatch(JSON.parse(bf));
     // 便の入力：ほかの車から移す
     dpOpenRun(W, 'am', 'sn'); dpRunAdd(b.id); dpSaveRun();
     tDeep('移した人は、もとの車から外れる', [dpRiders(dpRuns(W).am.ek), dpRiders(dpRuns(W).am.sn)], [[a.id], [b.id]]);
@@ -12516,7 +12786,7 @@ function tDispatch() {
     tEq('名だけ・字のちがい（﨑）でも見つかる', [dpFindMember('一郎', 3, 'am', W)[0].id, dpFindMember('見本崎', 3, 'am', W)[0].id].join(), [ms[0].id, ms[3].id].join());
     tEq('同じ姓が2人とも合うときは、決めつけずに聞く', dpFindMember('仮名', 3, 'noon', W).length, 2);
     tEq('同じ姓でも、その便に合うのが1人なら決まる', dpFindMember('仮名', 3, 'am', W).map(x => x.id).join(), ms[1].id);
-    ['week', 'day'].forEach(v => { dp.view = v; let ok = true; try { (v === 'week' ? dpWeekHtml(dpDays(MON)) : dpDayHtml(W)); } catch (x) { ok = x.message; } tEq('表を描ける：' + v, ok, true); });
+    ['week', 'day'].forEach(v => { dp.view = v; let ok = true; try { (v === 'week' ? dpWeekHtml(dpDays(MON)) : dpDayHtml(W) + dpDayScreen(W) + dpStripHtml(dpDays(MON))); } catch (x) { ok = x.message; } tEq('表を描ける：' + v, ok, true); });
     // カレンダー（題名と時刻だけ受け取ったあとの、マスへの割り当て）
     {
       const keepCal = dpCal, X = { id:'s1', name:'職員1' };
@@ -12539,7 +12809,7 @@ function tDispatch() {
     tDeep('送迎の入口のメニューは送迎だけ', NAV_DP.map(g => g.pages.map(p => p.id).join()), ['dispatch']);
     tOk('2つの入口を行き来できる', /[?&]app=sougei/.test(appHref(true)) && !/app=sougei/.test(appHref(false)));
     tOk('見るだけの人の画面には入れない', VIEW_PAGES.indexOf('dispatch') < 0);
-  } finally { dp = keep; dpClose(); }
+  } finally { dp = keep; dpUndo = null; dpClose(); }
 }
 
 // ── まとめて走らせる ─────────────────────────────────
