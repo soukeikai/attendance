@@ -905,6 +905,8 @@ if (location.hostname === 'soukeikai.github.io')
   table.dpd td.run, table.dpd td.c { cursor: pointer; }
   table.dpd td.run:hover, table.dpd td.c:hover { outline: 2px solid #7b8bb5; outline-offset: -2px; }
   table.dpd td.c { text-align: center; }
+  .dp-cal { display: inline-block; font-size: 11px; line-height: 1.35; color: #34508a; }
+  .dp-calbox { font-size: 13px; line-height: 1.7; background: #f3f6fc; border: 1px solid #cdd8ee; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
   /* 入力の画面 */
   .dp-f { margin-bottom: 16px; }
   .dp-f > .l { font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
@@ -8603,6 +8605,7 @@ function renderDispatch() {
   if (!dp.view) dp.view = getView().dpView || (window.innerWidth < 760 ? 'day' : 'week');
   if (dp.base) dp.view = 'week';
   const mon = dpMonday(dp.date), days = dpDays(mon), wk = dp.view === 'week';
+  if (!dp.base) dpCalLoad(dp.date);
   const bar = `<div class="dp-bar no-print">
     <button class="btn btn-ghost" onclick="dpMove(-1)" title="${wk ? '前の週' : '前の日'}">‹ 前</button>
     <span class="dp-ttl">${wk ? `${dpMD(days[0])}（月）の週` : dpDateLabel(dp.date)}</span>
@@ -8730,7 +8733,7 @@ function dpWeekHtml(days) {
     rows += st.map(x => `<tr><td class="nm">${esc(x.name)}</td>${days.map((d, i) => {
       if (!open[i]) return `<td class="shut dl" colspan="${n}"></td>`;
       const cell = dpStaffDay(d)[x.id] || {};
-      return DP_COLS.map((c, j) => `<td class="c${j ? '' : ' dl'}${c.drive ? '' : ' wk'}" onclick="dpOpenStaff('${d}','${x.id}','${c.k}')">${dpCellHtml(cell[c.k])}</td>`).join('');
+      return DP_COLS.map((c, j) => `<td class="c${j ? '' : ' dl'}${c.drive ? '' : ' wk'}" onclick="dpOpenStaff('${d}','${x.id}','${c.k}')">${dpStaffCell(d, x, c.k, cell[c.k])}</td>`).join('');
     }).join('')}</tr>`).join('');
     if (!st.length) rows += `<tr><td class="nm">（職員）</td><td colspan="${days.length * n}" style="color:var(--muted)">「車・職員」で名前を入れると、ここに行ができます</td></tr>`;
   }
@@ -8750,7 +8753,7 @@ function dpWeekHtml(days) {
     <div class="dp-wrap"><table class="dp">${cg}${thead}<tbody>${rows}</tbody></table></div>
     <div class="dp-legend"><span>${getDpConf().vehicles.map(v => `<b>${esc(v.mark)}</b> ${esc(v.name)}`).join('　')}</span>
       <span><span style="font-size:10px;border:1px solid #8b8e98;border-radius:3px;padding:0 2px">迎</span> 昼に迎えに行く人</span>
-      <span class="no-print"><s>名前</s> お休み・時間が違うので乗らない人（紙には出ません）</span></div>
+      <span class="no-print"><s>名前</s> お休み・時間が違うので乗らない人（紙には出ません）</span>${dp.base ? '' : dpCalLegend(days[0])}</div>
     ${dp.base ? '' : `<div class="no-print" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-ghost" onclick="dpCopyPrevWeek()">前の週の「職員の動き」を写す</button>
       <button class="btn btn-ghost" onclick="dpOpenPaste()">シートから取り込む</button></div>`}`;
@@ -8771,8 +8774,9 @@ function dpDayHtml(date) {
     <table class="dpd"><tbody>${rides}</tbody></table>
     <div class="dp-h">職員の動き</div>
     ${st.length ? `<table class="dpd" style="table-layout:fixed"><thead><tr><th style="width:21%">職員</th>${DP_COLS.map(c => `<th style="text-align:center">${c.n}</th>`).join('')}</tr></thead>
-      <tbody>${st.map(x => `<tr><th>${esc(x.name)}</th>${DP_COLS.map(c => `<td class="c" onclick="dpOpenStaff('${date}','${x.id}','${c.k}')">${dpCellHtml((sd[x.id] || {})[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+      <tbody>${st.map(x => `<tr><th>${esc(x.name)}</th>${DP_COLS.map(c => `<td class="c" onclick="dpOpenStaff('${date}','${x.id}','${c.k}')">${dpStaffCell(date, x, c.k, (sd[x.id] || {})[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`
       : '<div style="color:var(--muted);font-size:13px">「車・職員」で名前を入れると、ここに行ができます</div>'}
+    <div class="dp-legend">${dpCalLegend(date)}</div>
     <div class="dp-h">配置</div>
     <table class="dpd"><tbody>${DP_PLACES.map(w => `<tr><th style="width:21%">${w}</th><td>${dpPlaceHtml(date, w, nm)}</td></tr>`).join('')}</tbody></table>`;
 }
@@ -8785,6 +8789,64 @@ function dpMove(n) {
 }
 function dpSetView(v) { dp.view = v; setViewProp('dpView', v); renderDispatch(); }
 function dpSetBase(on) { dp.base = on; dp.view = on ? 'week' : (getView().dpView || 'week'); renderDispatch(); window.scrollTo(0, 0); }
+// ── 送迎・1日の動き：職員のカレンダー（受付係が読む。試作 2026-12-21） ─────
+// ・受け取るのは題名と時刻だけ。画面に出すだけで、どこにも保存しない。カレンダーには何も書かない。
+// ・手で入れた文字があるマスは、そちらを優先（📅 の印だけ出す）。運転する車は、いつもアプリで決める。
+let dpCal = {};              // { 週の月曜: { at, staff:{ 名前:[{t,s,e,all}] }, ng:[名前], busy } }
+let dpCalNew = false;        // 入力の画面を開いている間に届いた
+const DP_CAL_MS = 5 * 60 * 1000;
+// マスごとの時間帯（分）。始まりが入るマスに題名、続いているマスには「→」
+const DP_CAL_WIN = { am:[0, 570], w1:[570, 750], noon:[750, 810], w2:[810, 900], eve:[900, 1440] };
+const DP_CAL_DAY = [480, 1080];                          // 8:00〜18:00 にかからない予定は出さない（仕事の時間の外）
+function dpCalLoad(date, force) {
+  if (!SERVER_MODE || !srv.loaded || !srv.canEdit) return;
+  const mon = dpMonday(date), old = dpCal[mon];
+  if (old && (old.busy || (!force && Date.now() - old.at < DP_CAL_MS))) return;
+  dpCal[mon] = Object.assign({ at: 0, staff: {}, ng: [] }, old, { busy: true });
+  const done = r => {
+    dpCal[mon] = r && r.ok ? { at: Date.now(), staff: r.staff || {}, ng: r.ng || [] }
+                           : { at: Date.now(), staff: old ? old.staff : {}, ng: old ? old.ng : [], err: true };
+    if (document.querySelector('.overlay.show')) dpCalNew = true;
+    else if (dp.date && dpMonday(dp.date) === mon) dpRefresh();
+  };
+  srvCall('cal', { from: mon }).then(done, () => done(null));
+}
+const dpHM = m => Math.floor(m / 60) + ':' + pad2(m % 60);
+function dpCalDay(date, name) {                          // その人の、その日の予定（分になおす）
+  const c = dpCal[dpMonday(date)], out = [];
+  ((c && c.staff[name]) || []).forEach(e => {
+    if (e.all) { if (e.s <= date && date < e.e) out.push({ t: e.t, all: true, label: '終日' }); return; }
+    const d0 = e.s.slice(0, 10), d1 = e.e.slice(0, 10);
+    if (d0 > date || d1 < date) return;
+    const s = d0 < date ? 0 : timeToMin(e.s.slice(11)), n = d1 > date ? 1440 : timeToMin(e.e.slice(11));
+    if (n <= DP_CAL_DAY[0] || s >= DP_CAL_DAY[1]) return;
+    out.push({ t: e.t, s, n, label: dpHM(s) + '〜' + dpHM(n) });
+  });
+  return out;
+}
+function dpCalCell(date, name, col) {
+  const [a, b] = DP_CAL_WIN[col];
+  return dpCalDay(date, name).map(e => {
+    if (e.all) return col === 'w1' ? { txt: '終日 ' + e.t, e } : null;
+    if (e.s >= a && e.s < b) return { txt: dpHM(e.s) + ' ' + e.t, e };
+    return e.s < a && Math.min(e.n, b) - a >= 30 ? { txt: '→', e } : null;
+  }).filter(Boolean);
+}
+function dpStaffCell(date, x, col, cell) {
+  const ev = dpCalCell(date, x.name, col);
+  if (!ev.length) return dpCellHtml(cell);
+  const tip = esc('カレンダー：' + ev.map(v => v.e.label + ' ' + v.e.t).join('／'));
+  return dpCellHtml(cell) + (cell && cell.t ? `<span class="dp-cal no-print" title="${tip}"> 📅</span>`
+    : `<span class="dp-cal" title="${tip}">${ev.map(v => v.txt === '→' ? '→' : '📅' + esc(v.txt)).join('<br>')}</span>`);
+}
+function dpCalLegend(date) {
+  const c = dpCal[dpMonday(date)];
+  if (!c || !(Object.keys(c.staff).length || c.ng.length)) return '';
+  return `<span>📅 その人のGoogleカレンダーから<span class="no-print">（見るだけ）</span></span>
+    ${c.ng.length ? `<span class="no-print dp-warn">カレンダーを読めない人：${esc(c.ng.join('・'))}（共有がまだかもしれません）</span>` : ''}
+    <span class="no-print">${c.busy ? '読み込み中…' : `<button class="btn btn-ghost btn-xs" onclick="dpCalLoad(dp.date,true);dpRefresh()">カレンダーを読み直す</button>`}</span>`;
+}
+
 
 // ── 送迎・1日の動き：書きこむ ───────────────────────────
 function dpPut(key, val) {
@@ -8835,7 +8897,7 @@ function dpShow(title, sub, body, okLabel, okFn) {
   document.getElementById('dp-overlay').classList.add('show');
   document.querySelector('#dp-overlay .mbody').scrollTop = y;
 }
-function dpClose() { document.getElementById('dp-overlay').classList.remove('show'); dpE = null; }
+function dpClose() { document.getElementById('dp-overlay').classList.remove('show'); dpE = null; if (dpCalNew) { dpCalNew = false; dpRefresh(); } }
 
 // 職員の1日
 function dpOpenStaff(date, id, col) {
@@ -8858,7 +8920,9 @@ function dpPaintStaff() {
       const who = dpDrivers(dpE.date, c.k, v.id).filter(y => y.id !== dpE.id).map(y => y.name).join('・');
       return `<button class="${x.v === v.id ? 'on' : ''}" onclick="dpStaffVeh('${c.k}','${v.id}')">${esc(v.mark)} ${esc(v.name)}${who ? `<br><small>いま ${esc(who)}</small>` : ''}</button>`; }).join('')}</span>${inp}</div>`;
   }).join('');
-  dpShow(`${esc(s.name)}　${dpDateLabel(dpE.date)}`, '運転する車を押す（もう一度押すと取り消し）。作業は文字で。', rows
+  const ev = dpCalDay(dpE.date, s.name);
+  const cal = ev.length ? `<div class="dp-calbox"><b>📅 カレンダーの予定</b>（見るだけ。空いているマスに自動で出ます。下に文字を入れると、そちらを優先）<br>${ev.map(e => esc(e.label + '　' + e.t)).join('<br>')}</div>` : '';
+  dpShow(`${esc(s.name)}　${dpDateLabel(dpE.date)}`, '運転する車を押す（もう一度押すと取り消し）。作業は文字で。', cal + rows
     + `<div class="dp-f" style="margin-top:14px"><div class="l">よく使うことば（押すと、いまの欄に入ります）</div><div class="dp-pick">${dpWords().map(w => `<button onclick="dpStaffWord(this.textContent)">${esc(w)}</button>`).join('')}</div></div>`, '保存する', 'dpSaveStaff()');
   const f = document.getElementById('dp-i-' + dpE.focus);
   if (f && window.innerWidth >= 760) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
@@ -9775,6 +9839,7 @@ function renderHelp() {
       '<b>運転する人</b>は、職員の行のマス（朝迎・昼送・夕送）を押して車を選ぶと決まります',
       '車のマスを押すと、乗る人を足す・外す・ほかの車から移す・①②に分けることができます。<b>この日だけ</b>変わり、ふだんの形はそのままです',
       '<b>ピザ・厨房</b>の人は、出勤予定の作業から出ています。名前を押すと、その日の作業を変えられます（工賃の時給もその作業のものになります）',
+      '<b>📅</b> は、その職員のGoogleカレンダーの予定です（共有した人だけ・見るだけ）。手で文字を入れると、そちらが優先されます。「非公開」の予定は「予定あり」とだけ出ます',
       'いまの「日常業務分担」のシートは、<b>シートから取り込む</b>で貼り付けられます',
     ])) +
 
@@ -12412,6 +12477,22 @@ function tDispatch() {
     tEq('同じ姓が2人とも合うときは、決めつけずに聞く', dpFindMember('仮名', 3, 'noon', W).length, 2);
     tEq('同じ姓でも、その便に合うのが1人なら決まる', dpFindMember('仮名', 3, 'am', W).map(x => x.id).join(), ms[1].id);
     ['week', 'day'].forEach(v => { dp.view = v; let ok = true; try { (v === 'week' ? dpWeekHtml(dpDays(MON)) : dpDayHtml(W)); } catch (x) { ok = x.message; } tEq('表を描ける：' + v, ok, true); });
+    // カレンダー（題名と時刻だけ受け取ったあとの、マスへの割り当て）
+    {
+      const keepCal = dpCal, X = { id:'s1', name:'職員1' };
+      dpCal = { [MON]: { at: Date.now(), ng: [], staff: { '職員1': [ { t:'面談', s:W + 'T10:00', e:W + 'T11:00' }, { t:'外出', s:W + 'T13:30', e:W + 'T16:00' },
+        { t:'夜の用事', s:W + 'T19:00', e:W + 'T20:00' }, { t:'研修', s:'2026-04-02', e:'2026-04-04', all:1 } ] } } };
+      const at = (d, k) => dpCalCell(d, '職員1', k).map(v => v.txt).join();
+      tDeep('予定は始まる時間のマスに出て、続きは→', DP_COLS.map(c => at(W, c.k)), ['', '10:00 面談', '', '13:30 外出', '→']);
+      tOk('18時からの予定は出さない', dpCalDay(W, '職員1').every(e => e.t !== '夜の用事'));
+      tDeep('終日は期間の中の日だけ', [at(W, 'w1'), at('2026-04-02', 'w1'), at('2026-04-03', 'w1')].map(x => x.indexOf('終日 研修') >= 0), [false, true, true]);
+      tOk('手で入れた文字を優先する', /厨房/.test(dpStaffCell(W, X, 'w1', { t:'厨房' })) && !/>[^<]*面談/.test(dpStaffCell(W, X, 'w1', { t:'厨房' })));
+      tOk('運転の印だけのマスには、予定も出る', /外出/.test(dpStaffCell(W, X, 'w2', { v:'ek' })));
+      tEq('ほかの人のマスには出ない', dpCalCell(W, '職員2', 'w1').length, 0);
+      dpCal = { [MON]: { at: Date.now(), ng: [], staff: { '職員1': [ { t:'<b>x</b>', s:W + 'T10:00', e:W + 'T11:00' } ] } } };
+      tOk('題名の記号はそのまま文字にする', dpStaffCell(W, X, 'w1').indexOf('<b>x') < 0);
+      dpCal = keepCal;
+    }
     tOk('見るだけの人の画面には入れない', VIEW_PAGES.indexOf('dispatch') < 0);
   } finally { dp = keep; dpClose(); }
 }
