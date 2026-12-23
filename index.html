@@ -3130,6 +3130,7 @@ function showPage(page, btn) {
   if (pg) pg.classList.add('active');
   window.scrollTo(0, 0);         // 前の画面の途中から始まらないように
   if (page === 'grid')     { renderGrid(); renderDailyCheck(); }
+  if (page === 'today' && !Object.keys(dailyDraft).length) renderDailyCheck();      // 開いたらすぐ、きょうの名簿を出す（書きかけがあれば、そのまま）
   if (page === 'weekly')   renderWeeklyPage();
   if (page === 'dispatch') renderDispatch();
   if (page === 'wage')     renderWage();
@@ -8576,7 +8577,7 @@ function printAudit() {
 //
 // しまい方（fa_dispatch・キー1つで1粒）
 //   'b|曜日|いつから|runs' … ふだんの送迎（その週の月曜から先に効く。前の週の表は変わらない）
-//   'd|日付|runs'          … その日だけの送迎（あれば、ふだんより優先）
+//   'd|日付|run|便'        … その日だけの送迎 { cars:{車:便}, none:[乗らない人] }。便ごとに別の粒（朝と夕を別の人が同時に直しても消し合わない。2026-12-23）
 //   'd|日付|staff|職員id'  … その人の動き { am:{v:車,t:文字}, w1:{t}, noon, w2, eve }（1人ずつ別の粒。朝にみんなが同時に入れても消し合わない）
 //   'd|日付|memo'          … その日のメモ（行事・来客など）
 // ══════════════════════════════════════════════════════════
@@ -8661,8 +8662,19 @@ function dpBaseKey(dow, date) {            // その日に効いている「ふ�
   return best;
 }
 const dpBaseRuns = (dow, date) => { const k = dpBaseKey(dow, date); return k ? getDispatch()[k] : {}; };
-const dpIsOwnDay = date => !!getDispatch()['d|' + date + '|runs'];
-const dpRuns = date => getDispatch()['d|' + date + '|runs'] || dpBaseRuns(dpDow(date), date);
+const dpSlotKey = (date, slot) => 'd|' + date + '|run|' + slot;
+const dpDayKeys = date => DP_SLOTS.map(s => dpSlotKey(date, s.k)).concat('d|' + date + '|runs').filter(k => getDispatch()[k]);     // 最後のは12/21〜22の古い形
+const dpIsOwnDay = date => dpDayKeys(date).length > 0;
+function dpRuns(date) {                    // その日の送迎＝この日だけ変えた便＋ほかは毎週の形
+  const all = getDispatch(), base = all['d|' + date + '|runs'] || dpBaseRuns(dpDow(date), date), out = {}, none = [];
+  DP_SLOTS.forEach(s => {
+    const o = all[dpSlotKey(date, s.k)];
+    out[s.k] = (o ? o.cars : base[s.k]) || {};
+    none.push(...(o ? (o.none || []).map(id => id + '|' + s.k) : (base.none || []).filter(k => k.split('|')[1] === s.k)));
+  });
+  if (none.length) out.none = none;
+  return out;
+}
 const dpRunsNow = date => dp.base ? dpBaseRuns(dpDow(date), date) : dpRuns(date);
 const dpStaffKey = (date, id) => 'd|' + date + '|staff|' + id;
 function dpStaffDay(date) {                // その日の全員ぶん { 職員id: 動き }
@@ -9142,6 +9154,28 @@ function dpPaintPick() {
     <button class="btn btn-ghost" onclick="dpOpenRun('${date}','${slot}','${veh}')">乗る順番・2回に分ける・ひとこと</button>`);
 }
 
+// ── 日付が変わったら「きょう」に切りかえる（夜じゅう開いたままのタブレットなど。2026-12-23） ─────
+// ・入力の画面を開いている間と、保存していない出欠があるときは、切りかえずに待つ（出欠は、ひと声かける）
+let _daySeen = todayStr(), _dayTold = '';
+function dayRoll() {
+  const now = todayStr(), old = _daySeen;
+  if (now === old || document.querySelector('.overlay.show') || dp.base) return;
+  const el = document.getElementById('daily-date'), vd = document.getElementById('vx-date'), vt = document.getElementById('vx-text');
+  if (!APP_DP && (Object.keys(dailyDraft).length || (vt && vt.value.trim()))) {
+    if (_dayTold !== now) { _dayTold = now; toast(`日付が変わりました。入力中のものは ${dpDateLabel((el && el.value) || old)} の記録です`, 'ng'); }
+    return;
+  }
+  _daySeen = now;
+  dp.date = ''; dp.past = false; dpUndo = null;            // 次に描くとき、きょうから始まる
+  if (vd && vd.value === old) vd.value = now;
+  if (el && el.value === old) { el.value = now; if (curPage === 'today') renderDailyCheck(); }
+  if (curPage === 'dispatch') renderDispatch();
+  if (curPage === 'dispatch' || curPage === 'today') toast('日付が変わったので、きょうの画面にしました', 'ok');
+}
+setInterval(dayRoll, 20000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dayRoll(); });
+window.addEventListener('focus', dayRoll);
+
 // ── 送迎・1日の動き：書きこむ ───────────────────────────
 function dpPut(key, val) {
   dpPutAll({ [key]: val });
@@ -9154,14 +9188,22 @@ function dpPutAll(ch, say) {                               // まとめて1回�
   });
   saveDispatch(all); dpUndo = { u, say: say || '', date: dp.date };
 }
-const dpRunsKey = date => dp.base ? 'b|' + dpDow(date) + '|' + dpMonday(date) + '|runs' : 'd|' + date + '|runs';
 const dpRunEmpty = r => !r || (!dpRiders(r).length && !r.note && !r.time);
 function dpPutRuns(date, runs) {
   DP_SLOTS.forEach(s => { const o = runs[s.k]; if (!o) return; Object.keys(o).forEach(v => { if (dpRunEmpty(o[v])) delete o[v]; }); });
-  dpPut(dpRunsKey(date), runs);
+  if (dp.base) { dpPut('b|' + dpDow(date) + '|' + dpMonday(date) + '|runs', runs); return; }
+  const cur = dpRuns(date), ch = {};                       // 変わった便だけを書く
+  const part = (r, k) => ({ cars: r[k] || {}, none: (r.none || []).filter(x => x.split('|')[1] === k).map(x => x.split('|')[0]) });
+  DP_SLOTS.forEach(s => {
+    const a = part(runs, s.k);
+    if (JSON.stringify(a) === JSON.stringify(part(cur, s.k))) return;
+    if (!a.none.length) delete a.none;
+    ch[dpSlotKey(date, s.k)] = a;
+  });
+  dpPutAll(ch);
 }
 function dpBackToBase(date) {
-  showConfirm(`${dpDateLabel(date)}の送迎を、いつもの形に戻します。\nこの日だけの変更は消えます。よろしいですか？`, () => { dpPut('d|' + date + '|runs', null); dpRefresh(); toast('いつもの形に戻しました', 'ok'); });
+  showConfirm(`${dpDateLabel(date)}の送迎を、いつもの形に戻します。\nこの日だけの変更は消えます。よろしいですか？`, () => { const ch = {}; dpDayKeys(date).forEach(k => { ch[k] = null; }); dpPutAll(ch); dpRefresh(); toast('いつもの形に戻しました', 'ok'); });
 }
 function dpCopyPrevWeek() {
   const ch = {}; let n = 0;
@@ -12716,12 +12758,14 @@ function tDispatch() {
     savePlanOverrides({ [planOvKey(a.id, W)]: { pattern:'am', workId:'tw1' } }); clearDataCache();
     tEq('この日だけ午前の人は、夕の便から外れる', dpState(a.id, W, 'eve', dpRuns(W).eve.ek), 'drop');
     tDeep('昼の送りが未定だと知らせる', dpProblems(W).map(x => [x.k, x.id, x.slot]), [['seat', a.id, 'noon']]);
+    const noDay = () => { const ch = {}; dpDayKeys(W).forEach(k => { ch[k] = null; }); dpPutAll(ch); };
     dpSeat(W, 'noon', a.id, 'sn');
+    tDeep('変えた便だけを書く（朝・夕の粒は作らない）', dpDayKeys(W), [dpSlotKey(W, 'noon')]);
     tDeep('入れたら、知らせは消える', dpProblems(W).map(x => x.k), []);
     tOk('この日だけの形になり、ふだんは変わらない', dpIsOwnDay(W) && dpRiders(dpBaseRuns(3, W).noon.sn).length === 2);
-    dpPut('d|' + W + '|runs', null); dpSeat(W, 'noon', a.id, 'none');
+    noDay(); dpSeat(W, 'noon', a.id, 'none');
     tDeep('「送迎なし」と決めたら、知らせは消える', dpProblems(W).map(x => x.k), []);
-    dpPut('d|' + W + '|runs', null); savePlanOverrides({}); clearDataCache();
+    noDay(); savePlanOverrides({}); clearDataCache();
     const edit = fn => { const all = dpClone(getDispatch()); fn(all); saveDispatch(all); };
     edit(all => { all[BK].noon.sn.trips[0].push(d.id); all[BK].am.ek.trips[0].push(d.id); });
     tDeep('ふだんから予定と合わない人は、外さずに知らせる', [dpState(d.id, W, 'noon', dpRuns(W).noon.sn), dpProblems(W).map(x => x.k).join()], ['odd', 'odd']);
@@ -12745,8 +12789,12 @@ function tDispatch() {
     tDeep('運転する人を選ぶと、前の人と代わる', dpDrivers(W, 'am', 'ek').map(x => x.id), ['s2']);
     tEq('代わった人の、ほかの予定は残る', getDispatch()[dpStaffKey(W, 's1')].w1.t, 'ピザ');
     dpUndoLast(); tDeep('運転も元に戻せる', dpDrivers(W, 'am', 'ek').map(x => x.id), ['s1']);
-    dpSeat(W, 'am', b.id, 'sn'); { const all = dpClone(getDispatch()); all['d|' + W + '|runs'].am.sn.note = '別の人が直した'; saveDispatch(all); }
+    dpSeat(W, 'am', b.id, 'sn'); { const all = dpClone(getDispatch()); all[dpSlotKey(W, 'am')].cars.sn.note = '別の人が直した'; saveDispatch(all); }
     dpUndoLast(); tEq('あとから変わっていたら、上書きして戻さない', dpRuns(W).am.sn.note, '別の人が直した');
+    saveDispatch(JSON.parse(bf));
+    dpSeat(W, 'am', b.id, 'sn'); { const all = dpClone(getDispatch()); all[dpSlotKey(W, 'eve')] = { cars:{ sn:{ trips:[[a.id]] } } }; saveDispatch(all); }
+    tDeep('ほかの人が夕を直しても、朝の変更は残る', [dpRiders(dpRuns(W).am.sn), dpRiders(dpRuns(W).eve.sn)], [[b.id], [a.id]]);
+    dpUndoLast(); tDeep('自分の朝だけ元に戻り、ほかの人の夕は残る', [!!dpRuns(W).am.sn, dpRiders(dpRuns(W).eve.sn)], [false, [a.id]]);
     saveDispatch(JSON.parse(bf));
     // 便の入力：ほかの車から移す
     dpOpenRun(W, 'am', 'sn'); dpRunAdd(b.id); dpSaveRun();
